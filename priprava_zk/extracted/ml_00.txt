@@ -1,0 +1,44 @@
+=== Slide 1 ===
+Machine Learning
+Course overview
+Jan Platoš
+November 3, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Course overview
+
+=== Slide 3 ===
+Course Content
+1. DNN Basics & Gradient Descent
+2. Classification & Regression with DNNs
+3. Convolutional Neural Networks
+4. Autoencoders & VAE
+5. Recurrent Neural Networks
+6. Text Processing with Neural Networks
+7. Transformer Networks
+8. Object Detection & Localization
+9. Generative Models
+10. Time Series Analysis
+11. Topic TBD
+1
+
+=== Slide 4 ===
+Course Evaluation
+• A graduated, self-chosen Kaggle project, built up across the semester:
+• Milestone 1 - Basic analysis: application of the Deep learning methods on a
+dataset. Presented and consulted with the instructor in weeks 6–7.
+• Milestone 2 – Advanced: full analysis using chose approach, evaluation of
+results, hyperparameter tuning and cross-validation, data enhancement,
+transfer learning etc.. Defended in weeks 11–12.
+• Dataset must be chosen by week 3.
+• Exam at the end of the semester
+• An exam with pen a paper.
+• Evaluation of the knowledge gathered during the lectures, exercises and the
+project.
+2
+
+=== Slide 5 ===
+Questions?

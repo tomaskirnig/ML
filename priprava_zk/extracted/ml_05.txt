@@ -1,0 +1,564 @@
+=== Slide 1 ===
+Machine Learning
+Recurrent Neural Networks
+Jan Platoš
+November 3, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Recurrent Neural Networks
+
+=== Slide 3 ===
+Recurrent Neural Networks
+• How to process a sequence of events?
+1
+
+=== Slide 4 ===
+Recurrent Neural Networks
+• How to process a sequence of events?
+• How to process an input of variable length?
+1
+
+=== Slide 5 ===
+Recurrent Neural Networks
+• How to process a sequence of events?
+• How to process an input of variable length?
+• Dense or Convolution networks are not well suited to this task.
+1
+
+=== Slide 6 ===
+Recurrent Neural Networks
+• How to process a sequence of events?
+• How to process an input of variable length?
+• Dense or Convolution networks are not well suited to this task.
+• We need a model that is able to deal with them...
+1
+
+=== Slide 7 ===
+Recurrent Neural Networks
+• How to define a model that works with sequences?
+2
+
+=== Slide 8 ===
+Recurrent Neural Networks
+• How to define a model that works with sequences?
+• The main property is a memory.
+• A normal neural network is memory-less.
+• The memory allows the network to remember the past to be able to
+deal with the current situation.
+2
+
+=== Slide 9 ===
+Recurrent Neural Networks
+A
+ht
+xt
+
+=== Slide 10 ===
+Recurrent Neural Networks
+A
+ht
+xt
+=
+
+=== Slide 11 ===
+Recurrent Neural Networks
+A
+ht
+xt
+=
+A
+h0
+x0
+
+=== Slide 12 ===
+Recurrent Neural Networks
+A
+ht
+xt
+=
+A
+h0
+x0
+A
+h1
+x1
+
+=== Slide 13 ===
+Recurrent Neural Networks
+A
+ht
+xt
+=
+A
+h0
+x0
+A
+h1
+x1
+A
+h2
+x2
+
+=== Slide 14 ===
+Recurrent Neural Networks
+A
+ht
+xt
+=
+A
+h0
+x0
+A
+h1
+x1
+A
+h2
+x2
+A
+ht
+xt
+…
+3
+
+=== Slide 15 ===
+Why Do We Need Memory?
+Consider predicting the next word in a text sequence.
+A Memoryless Network (Dense/CNN)
+• Input: "is" →Prediction: ?
+• Issue: Without history, the input is completely ambiguous.
+A Recurrent Network
+• Sequence: "The" →"color" →"of" →"magic" →"is"
+• The RNN updates its hidden state ht step-by-step.
+• By the time it reads "is", ht holds the context of the entire phrase.
+• Prediction: "octarine"
+4
+
+=== Slide 16 ===
+Recurrent Neural Networks
+• The hidden state A is designed as ht and its formula is as follows:
+ht = f(ht−1, xt)
+• ht−1 is the previous state and xt is the current input.
+• The RNN neuron uses a non-linear activation function.
+• The sigmoid, hyperbolic tangent (tanh), or ReLU is used.
+5
+
+=== Slide 17 ===
+Recurrent Neural Networks
+• When a tanh activation is used, the formula is:
+ht = tanh(Whht−1 + Wxxt)
+• Wh is the weight of the recurrent neuron and Wx is the weight of the
+input neuron.
+yt = Wyht
+• Wy is the output weight and yt is the current output.
+6
+
+=== Slide 18 ===
+Recurrent Neural Networks - Training phase
+• Training is called Backpropagation Through Time (BPTT).
+• The loss function is computed over all time steps:
+L =
+T
+X
+t=1
+L(yt, ˆyt)
+(1)
+• Gradients are propagated backward through time using the chain rule.
+• Challenges: Computational cost, memory usage, vanishing/exploding
+gradients.
+• Solutions: Truncated BPTT, gradient clipping, advanced architectures (LSTMs,
+GRUs).
+7
+
+=== Slide 19 ===
+Recurrent Neural Networks - Training phase
+1. A single time step of the input is provided to the network.
+2. The current state is computed using the current input and the
+previous state.
+3. One can go as many time steps as the problem requires, joining
+information from all previous states.
+4. Once all the time steps are completed, the final current state is used
+to calculate the output.
+5. The output is then compared to the actual (target) output and the
+error is generated.
+6. The error is then back-propagated to the network to update the
+weights, training the RNN.
+8
+
+=== Slide 20 ===
+Recurrent Neural Networks - Training phase
+1. Updating weights for each single time step is very problematic and
+computationally expensive.
+2. We should evaluate the efficiency over all time steps of a single input.
+3. This process is called Back Propagation Through Time (BPTT).
+4. For longer sequences it requires a huge amount of memory and
+computation.
+5. A truncated version of BPTT is then used to split the time steps into
+chunks and approximate the final error.
+9
+
+=== Slide 21 ===
+The Gradient Problem in BPTT
+Backpropagation Through Time (BPTT) suffers from instability due to repeated
+matrix multiplication over T steps.
+∂L
+∂W =
+T
+X
+t=1
+∂L
+∂yt
+∂yt
+∂ht
+∂ht
+∂W
+• Vanishing Gradients: Gradients approach zero, making the network unable to
+learn long-term dependencies.
+• Exploding Gradients: Gradients grow too large, causing weight updates to
+diverge.
+• Solution - Gradient Clipping: If ||g|| > τ, then scale the gradient:
+g =
+g
+||g|| × τ
+10
+
+=== Slide 22 ===
+Advanced Training: Teacher Forcing
+• Problem: During early training, an RNN’s own incorrect prediction at t −1 can
+lead to a “divergence” at step t.
+• Solution: Instead of using the model’s output ˆyt−1 as input for the next step,
+we use the actual ground truth yt−1.
+• Benefit: Faster convergence during the BPTT process.
+• Trade-off: Exposure bias (the model may struggle at test time when ground
+truth isn’t available).
+11
+
+=== Slide 23 ===
+Recurrent Neural Networks
+1. Advantages of RNNs:
+• An RNN remembers information through time.
+• Recurrent neural networks are even used with convolutional layers to extend
+the effective pixel neighborhood.
+2. Disadvantages of RNNs:
+• Gradient vanishing and exploding problems.
+• Training an RNN is a very difficult task.
+• It cannot process very long sequences when using tanh or ReLU as an activation
+function.
+12
+
+=== Slide 24 ===
+Recurrent Neural Networks
+1. Multilayer RNNs are also possible.
+2. RNNs are able to deal with more than a single input.
+3. More complex architectures were designed to address these
+disadvantages.
+13
+
+=== Slide 25 ===
+Sequence Modeling Paradigms
+RNNs are flexible in how they map inputs to outputs:
+One-to-Many: A single input produces a sequence (e.g., Image Captioning).
+Many-to-One: A sequence produces a single output (e.g., Sentiment Analysis).
+Many-to-Many (Synced): Video classification at the frame level.
+Many-to-Many (Async): Encoder-Decoder models (e.g., Machine Translation).
+14
+
+=== Slide 26 ===
+Bridging the Gap: Sequence Autoencoders
+Building on standard Autoencoders (AE), we can adapt RNNs to process inputs of
+variable length for sequence reconstruction or translation using the
+Many-to-Many (Async) paradigm.
+The Encoder-Decoder Architecture:
+• Encoder RNN: Processes the input sequence step-by-step, updating the
+hidden state ht = f(ht−1, Xt).
+• Latent Bottleneck: The final hidden state hT compresses the entire sequence
+into a fixed-length context vector z (representing the memory of the past).
+• Decoder RNN: Uses z as its initial hidden state to generate a new output
+sequence asymmetrically.
+15
+
+=== Slide 27 ===
+Bridging the Gap: Sequence Autoencoders
+A
+A
+. . .
+A
+z ≈hT
+A
+A
+. . .
+X0
+X1
+XT
+ˆY0
+ˆY1
+16
+
+=== Slide 28 ===
+Sequence Variational Autoencoders (S-VAEs)
+While a standard sequence autoencoder relies on a deterministic context vector,
+a Sequence VAE introduces a probabilistic bottleneck for generative tasks like text
+generation.
+Transition to Generative Sequences:
+• The Encoder RNN processes the input step-by-step to reach a final hidden
+state hT.
+• Instead of using hT directly to decode, it is mapped via linear layers to a
+probability distribution defined by a mean µ and variance σ2.
+• A latent vector z is sampled from N(µ, σ2) and passed as the initial state to
+the Decoder RNN to generate the output sequence.
+17
+
+=== Slide 29 ===
+Sequence Variational Autoencoders (S-VAEs)
+AT
+µ
+σ2
+z
+A0
+A1
+. . . hT−1
+. . .
+XT
+ˆY0
+ˆY1
+18
+
+=== Slide 30 ===
+Bidirectional RNNs (Bi-RNN)
+• Motivation: In many tasks, the current output depends on both past and
+future context.
+• Mechanism: Two independent RNN layers process the sequence in both
+directions (forward and backward).
+• Combination: The hidden states −→h t and ←−h t are concatenated for the final
+output.
+• Application: Essential for Natural Language Processing (NLP).
+19
+
+=== Slide 31 ===
+Long Short Term-Memory (LSTM)
+xt-1
+ct-1,ht-1
+ot-1
+xt
+ot
+ct+1,ht+1
+xt+1
+ot+1
+LSTM unit
+σ
+σ
+tanh
+σ
+tanh
+ct-1
+ht-1
+xt
+ht
+ct
+Ft
+It
+Ot
+ht
+...
+...
+By fdeloche - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=60149410
+20
+
+=== Slide 32 ===
+Long Short Term-Memory (LSTM)
+xt-1
+ct-1,ht-1
+ot-1
+xt
+ot
+ct+1,ht+1
+xt+1
+ot+1
+LSTM unit
+σ
+σ
+tanh
+σ
+tanh
+ct-1
+ht-1
+xt
+ht
+ct
+Ft
+It
+Ot
+ht
+...
+...
+• Contains a set of recurrently
+connected subnets – memory
+blocks.
+• Each block contains one or more
+self-connected memory cells and
+three multiplicative units,
+representing write=input,
+read=output and reset=forget
+operations.
+21
+
+=== Slide 33 ===
+Long Short-Term Memory (LSTM) - The Math
+The LSTM uses a cell state ct to maintain long-term memory. Given input xt and
+previous state ht−1:
+• Forget Gate: ft = σ(Wf · [ht−1, xt] + bf)
+• Input Gate: it = σ(Wi · [ht−1, xt] + bi)
+• Candidate State: ˜ct = tanh(Wc · [ht−1, xt] + bc)
+• Cell State Update: ct = ft ∗ct−1 + it ∗˜ct
+• Output Gate: ot = σ(Wo · [ht−1, xt] + bo)
+• Hidden State: ht = ot ∗tanh(ct)
+22
+
+=== Slide 34 ===
+Gate Recurrent Unit (GRU)
+xt-1
+ht-1
+ot-1
+xt
+ot
+ht+1
+xt+1
+ot+1
+GRU unit
+σ
+tanh
+ht-1
+xt
+ht
+Rt
+ht
+σ
+1-
+Zt
+...
+...
+By fdeloche - Own work, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=60466441
+23
+
+=== Slide 35 ===
+Gate Recurrent Unit (GRU)
+xt-1
+ht-1
+ot-1
+xt
+ot
+ht+1
+xt+1
+ot+1
+GRU unit
+σ
+tanh
+ht-1
+xt
+ht
+Rt
+ht
+σ
+1-
+Zt
+...
+...
+• Similar to LSTM.
+• Merges cell state and hidden state
+into one state.
+• Combines the forget and input
+gates into an update gate.
+• Therefore has fewer parameters and
+a less complex structure.
+24
+
+=== Slide 36 ===
+Gated Recurrent Unit (GRU) - The Math
+The GRU combines the forget and input gates into a single update gate zt.
+• Update Gate: zt = σ(Wz · [ht−1, xt] + bz)
+• Reset Gate: rt = σ(Wr · [ht−1, xt] + br)
+• Candidate Hidden State: ˜ht = tanh(W · [rt ∗ht−1, xt] + b)
+• Final Hidden State: ht = (1 −zt) ∗ht−1 + zt ∗˜ht
+Note: This architecture has fewer parameters and is faster to train.
+25
+
+=== Slide 37 ===
+PyTorch Interface: RNN vs. GRU vs. LSTM
+import torch.nn as nn
+# x shape: (batch_size, sequence_length, features)
+# 1. Vanilla RNN
+rnn = nn.RNN(features, hidden_dim, batch_first=True)
+out_rnn, h_n = rnn(x)
+# h_n shape: (1, batch, hidden_dim)
+# 2. Gated Recurrent Unit (Same API as RNN)
+gru = nn.GRU(features, hidden_dim, batch_first=True)
+out_gru, h_n = gru(x)
+# 3. Long Short-Term Memory (Requires cell state tuple)
+lstm = nn.LSTM(features, hidden_dim, batch_first=True)
+out_lstm, (h_n, c_n) = lstm(x)
+# Tracks hidden (h_n) and cell (c_n) states
+26
+
+=== Slide 38 ===
+Applications of Recurrent Neural Networks
+• Speech Recognition: Google Voice, Siri
+• Machine Translation: Google Translate
+• Stock Market Prediction: Time-series forecasting
+• Music Generation: AI-generated compositions
+• Text Generation: Chatbots and text auto-completion
+27
+
+=== Slide 39 ===
+Comparison of RNN, LSTM, and GRU
+Model
+Pros
+Cons
+RNN
+Simple, fewer parameters
+Vanishing/exploding gradient
+LSTM
+Long-term memory, prevents van-
+ishing gradients
+More parameters, slower training
+GRU
+Similar to LSTM, faster training
+Less expressive than LSTM
+28
+
+=== Slide 40 ===
+Summary
+• RNNs are powerful for sequential data but face training difficulties.
+• Gradient clipping and advanced architectures (LSTMs, GRUs) help mitigate
+issues.
+• Applications include NLP, speech recognition, and time-series forecasting.
+29
+
+=== Slide 41 ===
+Looking Ahead: The Representation Problem
+RNNs expect a continuous input vector Xt ∈Rd. How do we process discrete text
+tokens?
+• Naive Approach (One-Hot): Massive, sparse binary vectors. Computationally
+heavy and lacks semantic meaning.
+• Modern Approach (Embeddings): Map discrete tokens to dense, continuous
+latent vectors where semantic relationships are preserved.
+Next Lecture: Text Modeling
+We transition to NLP: history of language models, Word Embeddings, and full
+Sequence-to-Sequence (Seq2Seq) pipelines.
+30
+
+=== Slide 42 ===
+Further reading
+[1] Recurrent Neural Networks cheatsheet - Stanford
+[2] Understanding RNN and LSTM - Towards Data Science
+[3] Recurrent Neural Networks (RNN) with Keras
+[4] Understanding LSTM Networks - Colah’s blog
+[5] Recurrent Neural Networks Tutorial, Part 1 – Introduction to RNNs - WildML
+[6] Recurrent Neural Network - Toronto University
+[7] Sequence Modeling: Recurrent and Recursive Nets - Deep Learning Book
+[8] Recurrent neural network - Wikipedia
+31
+
+=== Slide 43 ===
+Questions?

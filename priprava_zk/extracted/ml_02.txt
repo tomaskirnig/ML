@@ -1,0 +1,202 @@
+=== Slide 1 ===
+Machine Learning
+Classification & Regression with DNNs
+Jan Platoš
+November 3, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Classification & Regression with
+DNNs
+
+=== Slide 3 ===
+Classification & Regression with DNNs - From Architecture to Task
+• The multi-layer network from the previous lecture is task-agnostic: input
+layer, hidden layers, one output layer.
+• What turns it into a classifier or a regressor is only:
+• the activation function of the output layer, and
+• the loss function used to train it.
+• Everything else – forward pass, backpropagation, gradient descent – stays
+exactly the same.
+1
+
+=== Slide 4 ===
+Classification & Regression with DNNs - From Architecture to Task - Regression
+Output
+• A regression network predicts a continuous value ˆy ∈R.
+• The output neuron uses a linear (identity) activation:
+ˆy =
+m
+X
+j=1
+wjhj + b
+• where h1, . . . , hm are the activations of the last hidden layer.
+• No squashing is applied – the network must be free to output any real
+number.
+• Multiple output neurons with linear activation give multi-output regression
+(e.g. predicting several quantities at once).
+2
+
+=== Slide 5 ===
+Classification & Regression with DNNs - From Architecture to Task - Binary Clas-
+sification Output
+• A binary classifier needs ˆy ∈(0, 1), interpreted as P(class = 1 | x).
+• A single output neuron with a sigmoid activation is used:
+ˆy = σ(z) =
+1
+1 + e−z ,
+z =
+m
+X
+j=1
+wjhj + b
+• The predicted class is obtained by thresholding, typically at 0.5.
+3
+
+=== Slide 6 ===
+Classification & Regression with DNNs - From Architecture to Task - Multi-class
+Classification Output
+• For K mutually exclusive classes, the output layer has K neurons.
+• A softmax activation turns the raw scores (logits) z1, . . . , zK into a probability
+distribution:
+ˆyk =
+ezk
+PK
+j=1 ezj ,
+K
+X
+k=1
+ˆyk = 1
+• The predicted class is the one with the highest ˆyk (arg max).
+• Softmax is the natural generalization of the sigmoid to K > 2 classes.
+4
+
+=== Slide 7 ===
+Classification & Regression with DNNs - Loss Functions - Regression Losses
+• The regression losses already seen for Gradient Descent apply directly to the
+network’s linear output:
+• MSE (Mean Squared Error) – default choice, penalizes large errors more:
+LMSE = 1
+n
+n
+X
+i=1
+(yi −ˆyi)2
+• MAE (Mean Absolute Error) – more robust to outliers:
+LMAE = 1
+n
+n
+X
+i=1
+|yi −ˆyi|
+5
+
+=== Slide 8 ===
+Classification & Regression with DNNs - Loss Functions - Binary Cross-Entropy
+• Classification losses measure the distance between two probability
+distributions, not numeric closeness – MSE is the wrong tool here.
+• For binary classification with true label y ∈{0, 1} and predicted probability ˆy:
+LBCE = −1
+n
+n
+X
+i=1
+[yi log(ˆyi) + (1 −yi) log(1 −ˆyi)]
+• Only the term matching the true class contributes; the loss grows sharply as
+ˆy moves away from y.
+6
+
+=== Slide 9 ===
+Classification & Regression with DNNs - Loss Functions - Categorical Cross-
+Entropy
+• For K-class classification, the true label is one-hot encoded as y1, . . . , yK
+(exactly one yk = 1).
+LCCE = −1
+n
+n
+X
+i=1
+K
+X
+k=1
+yi,k log(ˆyi,k)
+• Since only one yi,k is nonzero, this reduces to −log(ˆyi,k∗) for the true class k∗
+– the loss simply penalizes low predicted probability on the correct class.
+• Binary cross-entropy is the special case K = 2.
+7
+
+=== Slide 10 ===
+Classification & Regression with DNNs - Loss Functions - Why the Pairing Matters
+• Output activation and loss function are chosen together, not independently:
+• Linear output ↔MSE/MAE (regression)
+• Sigmoid output ↔Binary Cross-Entropy (binary classification)
+• Softmax output ↔Categorical Cross-Entropy (multi-class classification)
+• Using MSE on a softmax output works in principle, but the combined gradient
+is much flatter when the prediction is very wrong – learning slows down
+exactly when it should speed up.
+• Cross-entropy paired with sigmoid/softmax avoids this: the gradient of the
+loss with respect to the logits simplifies to (ˆy −y), a clean and well-scaled
+signal.
+8
+
+=== Slide 11 ===
+Worked Example: Classification
+Setup: a 3-class softmax output layer, true class is class 2 (one-hot y = (0, 1, 0)).
+Logits (pre-softmax scores):
+z = (z1, z2, z3) = (1.0, 2.0, 0.5)
+9
+
+=== Slide 12 ===
+Worked Example: Classification
+Step 1 – apply softmax:
+ez1 = 2.72,
+ez2 = 7.39,
+ez3 = 1.65,
+P = 11.76
+ˆy = (0.231, 0.629, 0.140)
+Step 2 – categorical cross-entropy (true class k∗= 2):
+LCCE = −log(ˆy2) = −log(0.629) ≈0.464
+10
+
+=== Slide 13 ===
+Worked Example: Classification
+Interpretation:
+• The model assigned 62.9% probability to the correct class – a reasonably
+confident, correct prediction.
+• Had the model instead assigned most probability to a wrong class (e.g.
+ˆy2 = 0.05), the loss would jump to −log(0.05) ≈3.0 – cross-entropy punishes
+confident wrong answers much more heavily than uncertain ones.
+11
+
+=== Slide 14 ===
+Worked Example: Regression
+Setup: a single linear output neuron predicting house price (in $1000s).
+• Actual value: y = 250
+• Network output: ˆy = 235
+MSE for this single prediction:
+LMSE = (y −ˆy)2 = (250 −235)2 = 225
+• Over a batch, this is averaged across all n samples, exactly as in the Gradient
+Descent lecture.
+12
+
+=== Slide 15 ===
+Classification & Regression with DNNs - Multi-class vs. Multi-label
+• Multi-class: exactly one label applies per instance (e.g. digit recognition – a
+digit is either 3 or 7, never both).
+• Output: softmax over K neurons.
+• Loss: categorical cross-entropy.
+• Multi-label: any number of labels may apply simultaneously (e.g. tagging an
+image with “outdoor”, “sunny”, “mountains” all at once).
+• Output: K independent sigmoid neurons, one per label (probabilities do not
+need to sum to 1).
+• Loss: binary cross-entropy applied independently to each output neuron and
+averaged.
+• The distinction is about the problem, not the network depth – the same
+architecture from Lecture 1 serves all four cases (regression, binary,
+multi-class, multi-label) with only the output layer and loss changing.
+13
+
+=== Slide 16 ===
+Questions?

@@ -1,0 +1,781 @@
+=== Slide 1 ===
+Machine Learning
+Object Detection & Localization
+Jan Platoš
+November 3, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Object Detection & Localization
+
+=== Slide 3 ===
+Object Detection & Localization
+• Object Detection: Locate the presence of objects with a bounding box and
+types or classes of the located objects in an image.
+• Input: An image with one or more objects, such as a photograph.
+• Output: One or more bounding boxes (e.g. defined by a point, width, and
+height), and a class label for each bounding box.
+• Object Segmentation: Locate the precise (pixel-wise) position of an object
+and types or classes of the located objects in an image.
+• Input: An image with one or more objects, such as a photograph.
+• Output: One or more precise segmentations (e.g. defined by pixels), and a class
+label for each mask or pixel.
+1
+
+=== Slide 4 ===
+Object Detection & Localization
+• Object Detection: Locate the presence of objects with a bounding box and
+types or classes of the located objects in an image.
+• Input: An image with one or more objects, such as a photograph.
+• Output: One or more bounding boxes (e.g. defined by a point, width, and
+height), and a class label for each bounding box.
+• Object Segmentation: Locate the precise (pixel-wise) position of an object
+and types or classes of the located objects in an image.
+• Input: An image with one or more objects, such as a photograph.
+• Output: One or more precise pixel-wise masks (segmentations), and a class
+label for each detected instance or pixel region.
+2
+
+=== Slide 5 ===
+Object Detection & Localization
+3
+
+=== Slide 6 ===
+Object Detection & Localization
+4
+
+=== Slide 7 ===
+Key Terminology in Object Recognition
+• Bounding Box – A rectangular box surrounding an object. Defined by
+coordinates (x, y, width, height).
+• Class Label – The category assigned to an object (e.g., cat, car, person).
+• Region Proposal – A candidate image region likely to contain an object,
+proposed before classification.
+• RoI (Region of Interest) Pooling – A layer that extracts fixed-size feature
+maps from variable-sized regions.
+5
+
+=== Slide 8 ===
+Key Terminology in Object Recognition
+• Anchor Box – A predefined bounding box (shape/size) used to detect objects
+with various aspect ratios.
+• Feature Map – The output of CNN layers capturing visual features like edges
+or textures.
+• Objectness Score – A confidence score estimating whether a region contains
+an object or background.
+6
+
+=== Slide 9 ===
+Object Detection & Localization
+7
+
+=== Slide 10 ===
+Bounding Box vs. Anchor Box vs. RoI
+1. Anchor Box
+• What: Pre-defined
+reference templates
+(priors) with fixed
+scales and aspect
+ratios.
+• Role: Placed densely
+across the image grid
+as initial guesses
+before looking at the
+object.
+2. Region of Interest (RoI)
+• What: A candidate
+region on the CNN
+feature map likely
+containing an object.
+• Role: Cropped and
+warped (via RoI
+Pooling/Align) for
+downstream
+classification.
+3. Bounding Box
+• What: The final
+coordinates
+(x, y, w, h) enclosing
+an actual object.
+• Role: Obtained by
+predicting offsets
+(∆x, ∆y, ∆w, ∆h)
+relative to an Anchor
+or RoI.
+8
+
+=== Slide 11 ===
+Bounding Box vs. Anchor Box vs. RoI
+Pipeline Flow
+Anchor Boxes (Priors) −→RoIs (Filtered Proposals) −→Bounding Boxes (Final
+Refined Output)
+9
+
+=== Slide 12 ===
+How do we measure accuracy? Intersection over Union (IoU)
+• To determine if a detection is correct, we compare the predicted bounding
+box with the Ground Truth.
+• IoU (Intersection over Union) measures the overlap between these two boxes.
+IoU = Area of Overlap
+Area of Union
+• Thresholding: A detection is typically considered a True Positive if IoU > 0.5
+(or another predefined threshold).
+10
+
+=== Slide 13 ===
+Mean Average Precision (mAP)
+• The primary metric for comparing object detection models.
+• Precision: Percentage of correct detections among all predicted boxes.
+• Recall: Percentage of actual objects successfully detected.
+• AP (Average Precision): The area under the Precision-Recall curve for a single
+class.
+• mAP: The average AP value calculated across all object classes.
+11
+
+=== Slide 14 ===
+From Classification CNNs to Object Detection
+1. Single-Object Localization (Classification + Regression Head)
+• A standard CNN backbone splits into two parallel fully connected heads:
+• Classification head: outputs class probabilities ˆp (C neurons with Softmax).
+• Regression head: outputs 4 continuous values ˆb = (ˆx, ˆy, ˆw, ˆh).
+• Fatal Limitation: An image can contain 0, 1, or N objects. A standard CNN has
+a fixed-size output tensor and cannot directly output a variable number of
+boxes.
+12
+
+=== Slide 15 ===
+From Classification CNNs to Object Detection
+2. The Brute-Force Attempt: Sliding Window
+• Slide crop windows of multiple sizes and aspect ratios across the image and
+run the CNN classifier on every crop.
+• Why it fails: Evaluating thousands of crops per image through a deep CNN is
+computationally intractable for real-time applications.
+• Solution: Replace brute-force windows with smart Region Proposals (R-CNN)
+or unified Grid Prediction (YOLO).
+13
+
+=== Slide 16 ===
+Training Detectors: Multi-Task Loss Function
+Object detection jointly optimizes what the object is and where it is located using
+a combined loss function:
+Ltotal = Lcls(p, ˆp) + λ · Iobj · Lbox(b, ˆb)
+• Lcls (Classification Loss): Cross-Entropy Loss (or Focal Loss in one-stage
+detectors to handle extreme foreground-background class imbalance).
+• Iobj ∈{0, 1}: Indicator function — box regression is penalized only when a
+ground-truth object is present in the region/anchor.
+• λ: Balancing hyperparameter weighting localization vs. classification
+accuracy.
+14
+
+=== Slide 17 ===
+Training Detectors: Multi-Task Loss Function
+Object detection jointly optimizes what the object is and where it is located using
+a combined loss function:
+Ltotal = Lcls(p, ˆp) + λ · Iobj · Lbox(b, ˆb)
+• Lbox (Bounding Box Regression Loss):
+• Smooth L1 (Huber) Loss: Used in Fast/Faster R-CNN; less sensitive to outliers
+than L2.
+• IoU-based Losses (GIoU, DIoU, CIoU): Used in modern YOLO models; directly
+optimize metric overlap, aspect ratio, and center distance.
+15
+
+=== Slide 18 ===
+Object Detection & Localization - R-CNN Methods
+• Regions with CNN Features or Region-Based Convolutional Neural Network
+(R-CNN) is a family of methods.
+• It combines CNN and Dense layers to extract regions of interest.
+• Classification is done on the extracted regions.
+16
+
+=== Slide 19 ===
+Object Detection & Localization - R-CNN Methods - R-CNN
+• The first large and successful application of convolutional neural networks to
+the problem of object localization, detection, and segmentation.
+• The proposed R-CNN model is comprised of three modules; they are:
+• Module 1: Region Proposal. Generate and extract category independent region
+proposals, e.g. candidate bounding boxes.
+• Module 2: Feature Extractor. Extract features from each candidate region, e.g.
+using a deep convolutional neural network.
+• Module 3: Classifier. Classify features as one of the known classes, e.g. a linear
+SVM classifier model.
+17
+
+=== Slide 20 ===
+Object Detection & Localization - R-CNN Methods - R-CNN
+18
+
+=== Slide 21 ===
+Object Detection & Localization - R-CNN Methods - R-CNN
+• A computer vision technique called selective search is used to propose
+candidate regions/bounding boxes of potential objects.
+• The feature extractor used is the AlexNet deep CNN.
+• The output of the CNN is a 4,096 element vector that describes the contents
+of the image.
+• The feature vector is classified using a linear SVM – one SVM is trained for
+each known class.
+• This approach is slow due to applying the CNN on each region separately.
+19
+
+=== Slide 22 ===
+Object Detection & Localization - R-CNN Methods - Fast R-CNN
+• Optimized version of R-CNN focused on speed.
+• Focuses on solving slowdowns caused by:
+• training in a multi-stage pipeline.
+• training a deep CNN on so many region proposals per image.
+• making predictions using a deep CNN on so many region proposals.
+• Fast R-CNN is proposed as a single model instead of a pipeline to learn and
+output regions and classifications directly.
+20
+
+=== Slide 23 ===
+Object Detection & Localization - R-CNN Methods - Fast R-CNN
+• The input is the image and a set of region proposals.
+• The input is passed through a deep convolutional neural network.
+• A pre-trained CNN, such as VGG-16, is used for feature extraction.
+• The end of the deep CNN is a custom layer called a Region of Interest Pooling
+Layer, or RoI Pooling, that extracts features specific to a given input
+candidate region.
+21
+
+=== Slide 24 ===
+Object Detection & Localization - R-CNN Methods - Fast R-CNN
+• The pooled feature vector from RoI Pooling is passed into fully connected
+(FC) layers.
+• The network then bifurcates into two sibling output branches:
+• One branch for K + 1 class predictions (including background) via a Softmax
+layer.
+• Another branch with a linear output for class-specific bounding box regression
+offsets.
+• Key efficiency gain: The heavy CNN feature map is computed only once per
+image; only the lightweight RoI Pooling and FC layers are repeated for each
+candidate region.
+22
+
+=== Slide 25 ===
+Object Detection & Localization - R-CNN Methods - Fast R-CNN
+23
+
+=== Slide 26 ===
+Object Detection & Localization - R-CNN Methods - Faster R-CNN
+• The model architecture is improved for both speed of training and detection.
+• The architecture is designed to propose and refine region proposals directly
+as part of the training process — using a Region Proposal Network (RPN).
+• The learned proposals are used in concert with a Fast R-CNN detector in a
+single unified design.
+• These improvements reduce the number of region proposals and increase
+speed to near real-time.
+24
+
+=== Slide 27 ===
+Object Detection & Localization - R-CNN Methods - Faster R-CNN
+• The unified model is composed of two modules sharing the same CNN
+feature map:
+• Module 1: Region Proposal Network (RPN). Fully convolutional network that
+proposes candidate boxes and predicts a binary objectness score (object vs.
+background).
+• Module 2: Fast R-CNN Detector. Extracts features from the proposed regions via
+RoI Pooling and outputs the final specific class labels and refined bounding
+boxes.
+• Both modules operate on the exact same output of a deep CNN backbone.
+• The RPN acts as an attention mechanism for Fast R-CNN, informing the
+second module of where to look.
+25
+
+=== Slide 28 ===
+Object Detection & Localization - R-CNN Methods - Faster R-CNN
+26
+
+=== Slide 29 ===
+Object Detection & Localization - R-CNN Methods - Faster R-CNN
+• The pre-trained deep CNN is used for feature extraction.
+• A small network over a feature map is used for outputting multiple region
+proposals and a class prediction for each of them.
+• Region proposals are bounding boxes, based on so-called anchor boxes, or
+pre-defined shapes designed to accelerate and improve the proposal of
+regions.
+27
+
+=== Slide 30 ===
+Object Detection & Localization - R-CNN Methods - Faster R-CNN
+• The class prediction is binary, indicating the presence of an object or not –
+the so-called objectness of the proposed region.
+• An alternating training procedure is used where both sub-networks are
+trained at the same time, although interleaved.
+• The parameters in the feature detector are tuned for both tasks at the same
+time.
+28
+
+=== Slide 31 ===
+Mask R-CNN: Extending Detection to Segmentation
+• Built on top of the Faster R-CNN architecture.
+• Adds a third branch to predict a binary mask for each object (pixel-wise
+segmentation).
+• Key Innovations:
+• Replaces RoI Pooling with RoI Align to preserve exact spatial orientation.
+• Enables simultaneous object detection (boxes) and instance segmentation
+(masks).
+29
+
+=== Slide 32 ===
+Why Mask R-CNN Needed RoI Align: Quantization Error
+RoI Pooling (Fast / Faster R-CNN)
+• Projects floating-point box
+coordinates onto the discrete
+feature map using integer
+rounding: ⌊x/s⌋(e.g., stride s = 16).
+• Divides the rounded region into a
+fixed grid (e.g., 7 × 7) and rounds
+bin boundaries again.
+• Problem: Introduces spatial
+misalignment between the RoI and
+extracted features. Tolerable for
+coarse boxes, but destroys
+pixel-accurate masks.
+RoI Align (Mask R-CNN)
+• Zero Quantization: Keeps exact
+floating-point coordinates for both
+the RoI and its sub-bins (x/16
+without rounding).
+• Samples 4 regular points inside
+each continuous bin.
+• Computes exact feature values via
+bilinear interpolation from the four
+nearest neighboring feature map
+cells.
+• Result: Preserves exact spatial
+alignment for pixel-level instance
+segmentation
+30
+
+=== Slide 33 ===
+The R-CNN Lineage (Accuracy Focused)
+• R-CNN (2014): Introduced CNNs to object detection. Used Selective Search for
+region proposals and SVMs for classification. Very slow.
+• Fast R-CNN (2015): Introduced RoI Pooling. Processed the entire image
+through a CNN once, making it significantly faster than the original R-CNN.
+• Faster R-CNN (2016): Replaced Selective Search with the Region Proposal
+Network (RPN). Achieved near real-time performance by unifying proposal
+and detection.
+• Mask R-CNN (2017): Extended Faster R-CNN by adding a mask branch for
+instance segmentation and introducing RoI Align.
+31
+
+=== Slide 34 ===
+Object Detection & Localization - YOLO Models
+• You Only Look Once (YOLO) models are designed for speed but are less
+precise than R-CNN.
+• The approach involves a single neural network trained end to end.
+• It takes an image as input and predicts bounding boxes and class labels for
+each bounding box directly.
+• The technique offers lower predictive accuracy (e.g. more localization errors).
+• It is able to operate at 45 frames per second and up to 155 frames per second
+for a speed-optimized version of the model.
+32
+
+=== Slide 35 ===
+Object Detection & Localization - YOLO Models
+• The model works by first splitting the input image into a grid of cells.
+• Each cell is responsible for predicting a bounding box if the center of a
+bounding box falls within it.
+• Each cell predicts a bounding box involving the x, y coordinate and the width,
+height, and confidence.
+• A class prediction is also made for each cell.
+33
+
+=== Slide 36 ===
+Object Detection & Localization - YOLO Models - YOLO
+34
+
+=== Slide 37 ===
+YOLOv1: Output Tensor & Loss Formulation
+Output Tensor Representation:
+• Image is divided into an S × S grid. Each cell predicts B bounding boxes and
+C class probabilities.
+• Each box consists of 5 predictions: (x, y, w, h, confidence).
+• The network outputs a single 3D tensor of shape:
+Output Shape = S×S×(B·5+C)
+(e.g., 7×7×(2·5+20) = 7×7×30 on PASCAL VOC)
+35
+
+=== Slide 38 ===
+YOLOv1: Output Tensor & Loss Formulation
+YOLOv1 Multi-Part Loss:
+LYOLO = λcoord
+S2
+X
+i=0
+B
+X
+j=0
+Iobj
+ij
+h
+(xi −ˆxi)2 + (yi −ˆyi)2 + (√wi −
+p
+ˆwi)2 + (
+p
+hi −
+q
+ˆhi)2i
++
+S2
+X
+i=0
+B
+X
+j=0
+Iobj
+ij (Ci−ˆCi)2+λnoobj
+S2
+X
+i=0
+B
+X
+j=0
+Inoobj
+ij
+(Ci−ˆCi)2+
+S2
+X
+i=0
+Iobj
+i
+X
+c∈classes
+(pi(c)−ˆpi(c))2
+Why √w,
+√
+h? Directly penalizing (w −ˆw)2 treats a 5px error equally on a large
+object and a tiny object; the square root amplifies relative errors on small boxes.
+(λcoord = 5, λnoobj = 0.5).
+36
+
+=== Slide 39 ===
+Non-Maximum Suppression (NMS)
+• Detectors (especially YOLO or Faster R-CNN) often predict multiple
+overlapping boxes for a single object.
+• The Goal: Filter out redundant detections to keep only the best one.
+• NMS Algorithm:
+1. Select the box with the highest confidence score.
+2. Remove all other boxes that have a high IoU with this selected box.
+3. Repeat for the remaining boxes until only one unique box remains per object.
+37
+
+=== Slide 40 ===
+Object Detection & Localization - YOLO Models - YOLO v2
+• The architecture uses batch normalization and high-resolution input images.
+• The YOLOv2 model makes use of anchor boxes, pre-defined bounding boxes
+with useful shapes and sizes that are tailored during training.
+• The choice of bounding boxes for the image is pre-processed using a
+k-means analysis on the training dataset.
+• The predicted representation of the bounding boxes is changed to allow
+small changes to have a less dramatic effect on the predictions.
+• Rather than predicting position and size directly, offsets are predicted for
+moving and reshaping the pre-defined anchor boxes relative to a grid cell
+and dampened by a logistic function.
+38
+
+=== Slide 41 ===
+YOLOv3 and YOLOv4
+• YOLOv3 (2018)
+• Introduced a deeper architecture: Darknet-53 (53 conv layers).
+• Uses multi-scale predictions (detects small, medium, large objects).
+• Applies logistic regression for the objectness score.
+• High accuracy and good speed – balanced for real-time tasks.
+• YOLOv4 (2020)
+• Built on CSPDarknet53 plus additional enhancements.
+• Uses Bag of Freebies (e.g. mosaic data augmentation, CIoU loss).
+• Uses Bag of Specials (e.g. Mish activation, SPP, PANet).
+• Improved mAP and FPS over YOLOv3 – state-of-the-art on many benchmarks.
+39
+
+=== Slide 42 ===
+Early YOLO Evolution (Speed Focused)
+• YOLOv1 (2016): First end-to-end unified model. Extremely fast but struggled
+with small and overlapping objects.
+• YOLOv2 (2017): Introduced Anchor Boxes and Batch Normalization. Improved
+accuracy while maintaining high speed.
+• YOLOv3 (2018): Switched to Darknet-53 and multi-scale predictions. Balanced
+speed and precision effectively.
+• YOLOv4-v7: Introduced architectural enhancements like CSPDarknet, PANet,
+and E-ELAN for optimized GPU performance.
+• YOLOv8 (2023): Redesigned as a modular framework supporting detection,
+segmentation, and tracking.
+40
+
+=== Slide 43 ===
+Architectural Shift: Anchor-Based vs. Anchor-Free (YOLOv8+)
+Anchor-Based (YOLOv2 – YOLOv7)
+• Predicts offsets (∆x, ∆y, ∆w, ∆h)
+relative to pre-defined anchor
+templates obtained via k-means.
+• Drawbacks:
+• Requires dataset-specific
+hyperparameter tuning of anchor
+sizes/ratios.
+• Struggles with objects having
+unusual aspect ratios.
+• Generates massive numbers of
+redundant negative boxes.
+Anchor-Free & Decoupled (YOLOv8 –
+YOLO26)
+• Anchor-Free: Eliminates prior box
+templates completely.
+• Each grid cell (anchor point)
+directly regresses the 4 distances
+to the top, bottom, left, and right
+boundaries:
+(dtop, dbottom, dleft, dright)
+• Decoupled Head: Separates
+classification and box regression
+into two independent
+convolutional branches,
+accelerating convergence and
+41
+
+=== Slide 44 ===
+Recent Milestones (v9 to YOLO26)
+• YOLOv9: Introduced Programmable Gradient Information (PGI) to solve
+information loss in deep networks.
+• YOLOv10: Achieved NMS-Free inference using dual assignments, drastically
+reducing latency.
+• YOLO11: Optimized parameter efficiency for higher accuracy with smaller
+model sizes.
+• YOLOv12: Integrated Area Attention, shifting the architecture toward
+transformer-based reasoning.
+• YOLO26: The current production standard, optimized for edge-AI hardware
+and annual stability cycles.
+42
+
+=== Slide 45 ===
+Historical Comparison at a Glance
+Model Generation
+Key Innovation
+Primary Goal
+R-CNN Family
+Region Proposals
+High Accuracy
+YOLO v1–v3
+Single-shot Grid
+Real-time Speed
+YOLO v4–v8
+Advanced Backbones
+Balance (mAP/FPS)
+YOLO v10–v12
+NMS-Free / Attention
+Efficiency & Context
+YOLO26
+Edge Optimization
+Production Stability
+43
+
+=== Slide 46 ===
+Comparison of Object Detection Models
+Feature
+R-CNN
+Fast R-CNN
+Faster R-CNN
+YOLO (v1 / Modern)
+Region Proposals
+Selective Search
+Selective Search
+RPN (learned)
+Grid-based (Direct)
+Speed
+Very Slow (∼0.05 FPS)
+Slow (∼0.5 FPS)
+Near real-time (∼5–15 FPS)
+Real-time (45–150+ FPS)
+Accuracy (mAP)
+Moderate
+High
+Higher
+Lower (v1) / SOTA (Modern)
+Architecture Type
+Multi-stage pipeline
+Single-stage training
+Unified two-stage
+Unified one-stage
+Output
+Class + Box
+Class + Box
+Class + Box
+Class + Box
+44
+
+=== Slide 47 ===
+R-CNN vs YOLO
+45
+
+=== Slide 48 ===
+The Problem with CNN-based Detectors
+• Global Context: Standard CNNs process images locally (sliding windows).
+Capturing distant relationships requires many layers.
+• Heuristics: Traditional models rely on complex post-processing:
+• Anchor Boxes: Manually defined shapes that may not fit all objects.
+• NMS: Filtering overlapping boxes is computationally expensive and hard to tune.
+• Set Prediction: We want a model that simply outputs a set of objects:
+{(box1, class1), . . . , (boxn, classn)}.
+46
+
+=== Slide 49 ===
+DETR: DEtection TRansformer (2020)
+• Backbone: A standard CNN (e.g., ResNet) extracts a 2D feature map.
+• Encoder-Decoder:
+• Encoder: Uses self-attention to relate every pixel to every other pixel,
+understanding global context.
+• Decoder: Learns N Object Queries (placeholders) that “ask” the image: “Is there
+an object at my location?”.
+• Hungarian Loss: A bipartite matching algorithm ensures that each
+ground-truth object is assigned to exactly one query, eliminating NMS.
+• https://learnopencv.com/detr-overview-and-inference/
+47
+
+=== Slide 50 ===
+DETR: DEtection TRansformer (2020)
+48
+
+=== Slide 51 ===
+DETR Architecture Pipeline & Bipartite Matching
+End-to-End Pipeline (Connecting CNNs and Transformers):
+1. CNN Backbone (e.g., ResNet-50): Extracts 2D feature map f ∈RC×H′×W′ from
+the input image.
+2. Flatten + Positional Encoding: Collapses spatial dimensions into a sequence
+of H′ · W′ tokens and adds 2D spatial positional encodings.
+3. Transformer Encoder: Applies Multi-Head Self-Attention across all spatial
+tokens to capture global image context.
+4. Transformer Decoder + Object Queries: Takes N learned positional
+embeddings (Object Queries, e.g., N = 100). Using Cross-Attention, each
+query attends to different regions of the encoded image.
+5. Prediction Heads (FFN): Each query independently predicts either a
+(class, box) pair or the ∅(no object) token.
+49
+
+=== Slide 52 ===
+DETR Architecture Pipeline & Bipartite Matching
+Why NMS is Not Needed: Hungarian Loss
+Finds the optimal 1-to-1 permutation ˆσ between N predictions and ground-truth
+objects:
+ˆσ = arg min
+σ∈SN
+N
+X
+i=1
+Lmatch
+ yi, ˆyσ(i)
+
+Because only one query is rewarded per ground-truth object during training, the
+network learns never to emit duplicate overlapping boxes.
+50
+
+=== Slide 53 ===
+RT-DETR: Challenging the YOLO Dominance
+• The Efficiency Gap: Early DETR models were slow and required massive data
+to converge.
+• RT-DETR (Baidu): The first transformer to compete with YOLO in real-time
+speed.
+• Hybrid Encoder: Combines efficient convolutions with attention to process
+multi-scale features without the high cost of standard Transformers.
+• Performance: By 2026, RT-DETRv2 achieves accuracy comparable to YOLO
+while maintaining zero-NMS latency.
+51
+
+=== Slide 54 ===
+The Hybrid Era: YOLOv12 and YOLO26
+• YOLOv12 (2025): Officially introduced Attention-Centric architecture into the
+YOLO series, using “Area Attention” for global reasoning.
+• YOLO26 (2026): The current state-of-the-art that merges both worlds:
+• NMS-Free Design: Native end-to-end prediction like Transformers.
+• MuSGD Optimizer: Advanced training stability originally used for Large
+Language Models (LLMs).
+• Edge First: Optimized for CPU and NPU inference, running up to 43% faster on
+edge devices than earlier versions.
+52
+
+=== Slide 55 ===
+Standard Benchmarks
+• MS COCO (Common Objects in Context):
+• The current industry standard for benchmarking.
+• Features 80 object categories and over 330k images.
+• High complexity with many small objects and overlapping instances.
+• PASCAL VOC (Visual Object Classes):
+• Historical benchmark (VOC 2007, VOC 2012).
+• Contains 20 categories (e.g., person, bird, chair, sofa).
+• Uses XML files for annotations.
+• Other Datasets: ImageNet (detection subset), Open Images, Cityscapes
+(autonomous driving).
+53
+
+=== Slide 56 ===
+COCO vs. YOLO Encoding
+• COCO Format (JSON):
+• Uses absolute pixel values.
+• Format: [xmin, ymin, width, height].
+• (xmin, ymin) is the top-left corner.
+• YOLO Format (TXT):
+• Uses normalized values (range 0.0 to 1.0).
+• One text file per image.
+• Format: [class_id, xcenter, ycenter, width, height].
+• (xcenter, ycenter) is the center of the box.
+54
+
+=== Slide 57 ===
+YOLO Coordinate Normalization
+• To make the model scale-invariant, YOLO normalizes coordinates relative to
+the image dimensions (W, H):
+xnorm = xcenter
+W
+ynorm = ycenter
+H
+wnorm = width
+W
+hnorm = height
+H
+• Example: If an image is 1000 × 1000 and a box center is at (500, 500), the
+normalized coordinates are (0.5, 0.5).
+55
+
+=== Slide 58 ===
+Comparison of Annotation Formats
+• Different datasets and frameworks use different mathematical
+representations for bounding boxes.
+Feature
+COCO
+YOLO
+Pascal VOC
+Coordinate System
+[xmin, ymin, w, h]
+[xc, yc, w, h]
+[xmin, ymin, xmax, ymax]
+Units
+Absolute (Pixels)
+Normalized (0–1)
+Absolute (Pixels)
+Anchor Point
+Top-Left Corner
+Center Point
+Two Corners
+Storage Format
+Single JSON file
+One TXT per image
+One XML per image
+• Note: Proper conversion between these formats is essential when fine-tuning
+models on custom datasets.
+56
+
+=== Slide 59 ===
+Conclusion: Why is YOLO still the Industry Standard?
+• Ecosystem (Ultralytics): Seamless pipeline from training to deployment (iOS,
+Android, ONNX, TensorRT).
+• Task Versatility: One framework for detection, segmentation, pose
+estimation, and tracking.
+• Memory Footprint: Transformer-based models often require significantly
+more VRAM for self-attention maps.
+• Edge Optimization: CNNs (and modern NMS-free YOLOs) are still easier to
+quantize and run on low-power IoT sensors.
+57
+
+=== Slide 60 ===
+Questions?

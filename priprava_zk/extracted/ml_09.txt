@@ -1,0 +1,453 @@
+=== Slide 1 ===
+Machine Learning
+Generative Models
+Jan Platoš
+November 11, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Generative Models
+
+=== Slide 3 ===
+Generative Models: Overview
+Informally:
+• Generative models can generate new, synthetic data instances that
+resemble the training distribution.
+• Discriminative models discriminate between different kinds of data
+instances (perform classification/regression).
+Formally:
+• Generative models capture the joint probability p(X, Y), or just the
+marginal data distribution p(X) if unsupervised.
+• Discriminative models capture the conditional probability p(Y|X).
+Source: https://developers.google.com/machine-learning/gan/generative
+1
+
+=== Slide 4 ===
+Generative Models vs. Discriminative Models
+• The generative model’s task is fundamentally harder than the
+discriminative one.
+• Discriminative models only need to identify the decision boundaries
+separating classes.
+• Generative models must learn all underlying dependencies, textures,
+structures, and correlations present in the true dataset.
+• Consequently, training generative models requires more data, more
+compute, and specialized loss formulations to capture high-frequency
+details.
+2
+
+=== Slide 5 ===
+The Generative Trilemma
+Before diving into specific architectures, how do modern generative paradigms
+compare?
+High Sample Quality
+Fast Sampling Speed
+Mode Coverage / Diversity
+Diffusion / Flow Matching
+GANs (Fast, Mode Collapse)
+VAEs (Blurry, Good Coverage)
+No single model historically excelled at all three simultaneously, though modern Flow
+Matching and DiT models push toward the center.
+3
+
+=== Slide 6 ===
+Generative Adversarial Networks
+(GAN)
+
+=== Slide 7 ===
+Generative Adversarial Networks (GAN)
+• Introduced by Ian Goodfellow et al. in 2014 as a game-theoretic
+approach.
+• The Generator (G) maps random noise z ∼p(z) to data space, learning
+to generate realistic data instances.
+• The Discriminator (D) acts as a binary classifier distinguishing
+between real data and fake generated data.
+• The two networks compete in a zero-sum minimax game: G tries to
+fool D, while D tries not to be fooled.
+4
+
+=== Slide 8 ===
+GAN Architecture Schema
+Schema of the GAN
+https://developers.google.com/machine-learning/gan/generative
+5
+
+=== Slide 9 ===
+GAN – The Discriminator
+• The Discriminator is a standard neural network classifier (typically
+CNN for images, Dense for vectors).
+• Input: Either a real data sample x from the dataset or a fake sample
+G(z) from the generator.
+• Output: A scalar probability D(·) ∈[0, 1] indicating whether the sample
+is real (1) or fake (0).
+• Training Objective: Maximize the penalty for misclassifying real vs.
+fake data. Weights are updated solely using backpropagation based
+on the discriminator loss.
+6
+
+=== Slide 10 ===
+GAN – The Generator
+• The Generator transforms a latent noise vector z into a synthetic data
+instance G(z).
+• It is tightly coupled to the Discriminator: G has no direct access to real
+data; its only feedback comes from how successfully it fools D.
+• Backpropagation flow: Error gradients from the Discriminator flow
+backward through D (which is kept frozen during this step) directly
+into G, updating G’s weights to make future samples more realistic.
+7
+
+=== Slide 11 ===
+GAN – Training Algorithm & Stabilization
+• Iterative Minibatch Training (Crucial Distinction):
+1. Update D for k steps (e.g., k = 1 or 5) by descending on ∇DLD using real
+minibatches and generated minibatches.
+2. Update G for 1 step by descending on ∇GLG to maximize fooling probability.
+• The Convergence Challenge: If D trains too fast, its accuracy hits 100%,
+gradients vanish for G, and training stalls. Ideally, D stabilizes around
+50% accuracy (indistinguishable real vs. fake).
+8
+
+=== Slide 12 ===
+GAN – Loss Functions: Minmax vs. Non-Saturating
+• Original Minmax Loss (Goodfellow et al.):
+min
+G max
+D
+V(D, G) = Ex∼pdata(x)[log D(x)] + Ez∼pz(z)[log(1 −D(G(z)))]
+• D(x) is the discriminator’s estimate of
+the probability that real data instance
+x is real.
+• Ex is the expected value over all real
+data instances.
+• G(z) is the generator’s output when
+given noise z.
+• D(G(z)) is the discriminator’s estimate
+of the probability that a fake instance
+is real.
+• Ez is the expected value over all
+random inputs to the generator (in
+effect, the expected value over all
+generated fake instances G(z)).
+• The formula derives from the
+cross-entropy between the real and
+generated distributions.
+9
+
+=== Slide 13 ===
+GAN – Loss Functions: Minmax vs. Non-Saturating
+• Original Minmax Loss (Goodfellow et al.):
+min
+G max
+D
+V(D, G) = Ex∼pdata(x)[log D(x)] + Ez∼pz(z)[log(1 −D(G(z)))]
+The Saturation Problem: When G is weak,
+D easily rejects fakes (D(G(z)) ≈0). The
+term log(1 −D(G(z))) has an extremely flat
+gradient near 0. G gets no signal to learn.
+Non-Saturating Heuristic: Instead of
+minimizing log(1 −D(G(z))), we train G to
+maximize log(D(G(z))). This provides
+strong gradients early in training.
+10
+
+=== Slide 14 ===
+GAN Problems: Vanishing Gradients & Wasserstein GAN
+The Perfect Discriminator Trap
+Standard GANs minimize Jensen-Shannon divergence. When real and fake
+distributions have disjoint supports in high-dimensional space, JS divergence is
+constant (log 2), yielding zero gradients.
+The Solution: Wasserstein Loss (WGAN-GP)
+We replace the Discriminator with a Critic (no sigmoid output) measuring Earth
+Mover’s (Wasserstein-1) Distance:
+LWGAN = Ex∼Pr[D(x)] −E˜x∼Pg[D(˜x)]
+Lipschitz Constraint: To prevent explosion, D must be 1-Lipschitz (enforced via
+Gradient Penalty ∥∇ˆxD(ˆx)∥2 = 1). This yields smooth, continuous gradients
+everywhere.
+11
+
+=== Slide 15 ===
+GAN Problems: Mode Collapse
+• Mode Collapse: A catastrophic failure mode where the generator
+learns to produce only a tiny subset of diverse outputs (e.g.,
+generating only the digit ’3’ regardless of input noise z).
+• Cause: Over-optimization against the current state of the
+discriminator. If G finds one output mode that consistently fools D, it
+abandons all other modes.
+• Consequence: Zero sample diversity. The generator loops through a
+restricted family of visually identical artifacts.
+12
+
+=== Slide 16 ===
+Generative Models – GAN Variants
+• DCGAN (Deep Convolutional GAN): Replaces dense layers with deep
+CNN architectures using strided convolutions (Discriminator) and
+fractional-strided convolutions (Generator), stabilizing training.
+• cGAN (Conditional GAN): Conditions both Generator and Discriminator
+on extra information y (e.g., class labels or text), allowing targeted
+generation (p(x|y)).
+• Pix2Pix / CycleGAN: Specialized cGAN architectures for
+image-to-image translation (paired vs. unpaired image translation).
+• StyleGAN (1-3): Introduces style-based generator architectures, AdaIN
+(Adaptive Instance Normalization), and progressive growing for
+photorealism.
+13
+
+=== Slide 17 ===
+Generative Models – Advanced GAN Architectures
+• AC-GAN (Auxiliary Classifier GAN): Adds an auxiliary classification head
+to the discriminator to reconstruct class labels alongside real/fake
+discrimination.
+• InfoGAN: Maximizes Mutual Information between a subset of latent
+variables and the generated observation, unsupervisedly discovering
+interpretable factors (e.g., rotation, thickness).
+• StackGAN: Hierarchical multi-stage GAN (Stage-I generates low-res
+64 × 64 from text; Stage-II refines it into photorealistic 256 × 256).
+14
+
+=== Slide 18 ===
+Generative Models - InfoGAN Example
+Example of the Info GAN
+Chen, Xi, et al. ”Infogan: Interpretable representation learning by information maximizing generative adversarial nets.” Advances in neural
+information processing systems 29 (2016).
+15
+
+=== Slide 19 ===
+Generative Models - StackGAN Architecture
+Architecture of StackGAN
+Zhang, H., et al. ”StackGAN: Text to photo-realistic image synthesis with stacked generative adversarial networks. arXiv e-prints.” arXiv preprint
+arXiv:1612.03242 10 (2016).
+16
+
+=== Slide 20 ===
+Generative Models - StyleGAN Architecture
+Architecture of StyleGAN
+Karras, T., et al. ”A style-based generator architecture for generative adversarial networks.” CVPR (2019).
+17
+
+=== Slide 21 ===
+Diffusion Models
+
+=== Slide 22 ===
+Generative Models – Diffusion Models
+“The essential idea,
+inspired by non-equilibrium statistical
+physics, is to systematically and slowly destroy structure in a data
+distribution through an iterative forward diffusion process. We
+then learn a reverse diffusion process that restores structure in
+data, yielding a highly flexible and tractable generative model.”
+• Forward Process (q): Markov chain gradually adding Gaussian noise to
+an image until it becomes pure isotropic noise.
+• Reverse Process (pθ): Learned neural network (typically U-Net or DiT)
+iteratively denoising random noise back into a structured image.
+18
+
+=== Slide 23 ===
+Diffusion Models – Forward Process & Noise Schedules
+• Step-by-step corruption governed by variance schedule β1, . . . , βT:
+q(xt|xt−1) = N(xt;
+p
+1 −βtxt−1, βtI)
+• Closed-Form Sampling Trick: Using αt = 1 −βt and ¯αt = Qt
+s=1 αs, we
+can sample xt at any arbitrary time step t directly from x0 in one step:
+q(xt|x0) = N(xt; √¯αtx0, (1−¯αt)I) =⇒xt = √¯αtx0+
+p
+1 −¯αtϵ
+(ϵ ∼N(0, I))
+19
+
+=== Slide 24 ===
+Diffusion Models – Illustration
+20
+
+=== Slide 25 ===
+Diffusion Models: Noise Schedule Trade-offs
+• Linear Schedule: Adds noise at a constant rate. Data structure often vanishes
+too quickly (e.g., by t = 500), wasting capacity on pure noise steps.
+• Cosine Schedule: Gentler, non-linear progression preserving high-frequency
+image structure longer, yielding superior training gradients.
+The Core Trade-off
+If noise is added too fast, the model fails to learn fine textures. If too slow, it
+fails to learn global object geometry.
+21
+
+=== Slide 26 ===
+Diffusion Models – Illustration of Noise Schedules
+Linear schedule
+Cosine schedule
+https://erdem.pl/2023/11/step-by-step-visual-introduction-to-diffusion-models
+22
+
+=== Slide 27 ===
+Diffusion Models – Reverse Process & Training Objective
+The directed graphical model
+• Instead of predicting the clean image directly, the network ϵθ(xt, t) is
+trained to predict the exact noise ϵ added at step t:
+Lsimple(θ) = Et,x0,ϵ
+ϵ −ϵθ(√¯αtx0 +
+p
+1 −¯αtϵ, t)
+
+2
+23
+
+=== Slide 28 ===
+Diffusion Models – Reverse Sampling (Inference)
+• Iterative Denoising (t = T →1): Starting from pure noise xT ∼N(0, I), we
+iteratively subtract the predicted noise ϵθ(xt, t) to obtain xt−1:
+xt−1 =
+1
+√αt
+
+xt −1 −αt
+√1 −¯αt
+ϵθ(xt, t)
+
++ σtz,
+z ∼N(0, I)
+• Fast Samplers (DDIM): Make the reverse process deterministic (σt = 0),
+allowing us to skip steps and sample in 20–50 iterations instead of T = 1000.
+24
+
+=== Slide 29 ===
+Text-to-Image Diffusion: How Does the Model “Read” Prompts?
+• Standard diffusion models denoise unconditional noise. To build
+text-to-image models (Stable Diffusion), we condition the U-Net/DiT
+denoiser on text prompts.
+• Step 1 (Text Encoding): A pre-trained language model (e.g., CLIP text
+encoder or T5) converts the prompt into a sequence of embedding
+vectors.
+• Step 2 (Cross-Attention in Denoiser): Inside the U-Net bottleneck,
+spatial image features act as Queries (Q), while text token embeddings
+act as Keys (K) and Values (V):
+Attention(Q, K, V) = softmax
+QKT
+√
+dk
+
+V
+• This allows specific words (e.g., “red hat”) to directly modulate spatial
+regions in the generated image.
+25
+
+=== Slide 30 ===
+Controlling Generation: Classifier-Free Guidance (CFG)
+• Standard Cross-Attention conditioning often produces images that
+only weakly follow complex text prompts.
+• Classifier-Free Guidance (CFG): During training, we randomly drop the
+text prompt c (e.g., 10% of the time), teaching the network both
+conditional ϵθ(xt, t, c) and unconditional ϵθ(xt, t, ∅) denoising.
+• Inference Extrapolation: At each step, we compute both predictions
+and push the denoising direction strongly toward the prompt using
+Guidance Scale w > 1 (typically w ∈[5, 9]):
+ˆϵθ(xt, t, c) = ϵθ(xt, t, ∅) + w ·
+ ϵθ(xt, t, c) −ϵθ(xt, t, ∅)
+
+|
+{z
+}
+Prompt Direction
+• Trade-off: Higher w enforces strict prompt adherence at the cost of
+sample diversity and potential saturation artifacts.
+26
+
+=== Slide 31 ===
+Efficiency: Latent Diffusion Models (LDM) & DiT
+• The Pixel-Space Bottleneck: Running diffusion in full RGB pixel space
+(512 × 512 × 3) requires massive VRAM and compute.
+• Latent Diffusion (Stable Diffusion): Performs diffusion inside a
+compressed low-dimensional latent space of an Autoencoder (VAE):
+Pixels
+Encoder
+−−−−→Latents (h×w×c)
+Diffusion
+−−−−→Denoised Latents
+Decoder
+−−−−→Image
+• DiT (Diffusion Transformer): Replaces the traditional U-Net backbone
+with a Vision Transformer (ViT) operating on latent patches, scaling
+model capacity dramatically.
+27
+
+=== Slide 32 ===
+The 2026 Standard: Flow Matching
+
+=== Slide 33 ===
+The 2026 Standard: Flow Matching (FM)
+• The Limitation of Diffusion: Diffusion paths are stochastic and curved
+(random SDE trajectories), requiring 20–50 sequential sampling steps.
+• Flow Matching: Trains Continuous Normalizing Flows (CNFs) using
+deterministic, straight vector field paths (Optimal Transport).
+• Linear Interpolation Path:
+xt = (1 −t)x0 + tx1 =⇒Target Velocity ut(x) = x1 −x0
+• Flow Matching Objective:
+LFM(θ) = Et,x0,x1
+
+∥vθ(xt, t) −(x1 −x0)∥2
+• Result: Generates high-quality images in just 4–8 steps (e.g., Flux,
+Stable Diffusion 3).
+28
+
+=== Slide 34 ===
+Evaluation of Generative Models
+
+=== Slide 35 ===
+How Do We Evaluate Generative Models?
+Unlike classification or regression, generative models lack ground-truth pixel
+comparison.
+• FID (Fréchet Inception Distance): The industry standard. Passes real and
+generated images through a pre-trained Inception network, extracts feature
+activations, and computes the Fréchet distance between two multi-variate
+Gaussians (µr, Σr) and (µg, Σg):
+FID = ∥µr −µg∥2 + Tr
+
+Σr + Σg −2(ΣrΣg)1/2
+(Lower FID = higher sample quality and better diversity).
+• CLIP Score: Measures semantic similarity between the generated image and
+the text prompt using a shared CLIP embedding space.
+29
+
+=== Slide 36 ===
+Beyond Still Images: Video Generation
+• Concept: Extending 2D Spatial Diffusion/Flow Matching into 3D (Time
+axis).
+• Temporal Consistency Challenge: Ensuring characters and
+backgrounds do not warp or morph between frames.
+• Spatial-Temporal Attention: Joint attention layers attending across
+both space and time dimensions.
+• Computational Scale: Requires massive distributed clusters and DiT
+architectures (e.g., Sora, Gen-3).
+30
+
+=== Slide 37 ===
+Ethics & Sources
+
+=== Slide 38 ===
+Responsibility: Ethics & Safeguards
+• Deepfakes & Misinformation: Synthetic audio/video impersonation
+and fabricated evidence.
+• Algorithmic Bias: Amplification of societal stereotypes present in
+web-scale training data.
+• Data Provenance & Copyright: Ethical and legal debates regarding
+training on artist/photographer works without consent.
+• Technical Mitigations: Invisible digital watermarking (SynthID) and
+RLHF alignment.
+31
+
+=== Slide 39 ===
+Generative Models – References & Sources
+• Goodfellow, Ian, et al. “Generative adversarial nets.” NeurIPS (2014).
+• Ho, Jonathan, Ajay Jain, and Pieter Abbeel. “Denoising diffusion probabilistic models.” NeurIPS
+(2020).
+• Rombach, Robin, et al. “High-resolution image synthesis with latent diffusion models.” CVPR
+(2022).
+• Lipman, Yaron, et al. “Flow Matching for Generative Modeling.” ICLR (2023).
+• Introduction to Diffusion Models for Machine Learning https://www.assemblyai.com/
+blog/diffusion-models-for-machine-learning-introduction/
+• Step by Step visual introduction to Diffusion Models https://erdem.pl/2023/11/
+step-by-step-visual-introduction-to-diffusion-models
+32
+
+=== Slide 40 ===
+Questions?

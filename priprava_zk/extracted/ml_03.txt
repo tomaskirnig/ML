@@ -1,0 +1,885 @@
+=== Slide 1 ===
+Machine Learning
+Convolutional Neural Networks
+Jan Platoš
+November 3, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Convolutional Neural Networks
+
+=== Slide 3 ===
+Convolution Neural Network Model
+A convolution is defined as the integral of the product of the two functions
+after one is reversed and shifted. It is a mathematical way how to analyze
+behavior of the functions and the relation between the functions.
+In image processing, kernel or convolution matrix or mask is a small
+matrix. In general the convolution in image processing is defined as:
+g(x, y) = ω ∗f(x, y) =
+a
+X
+s=−a
+b
+X
+t=−b
+ω(s, t)f(x −s, y −t)
+where g(x, y) is filtered image, f(x, y) is original image, ω if the filter kernel.
+1
+
+=== Slide 4 ===
+Standard Human Developed Convolution Kernels
+Sobel vertical
+Sobel horizontal
+Identity
+edge detection
+edge detection
+Edge detection
+
+
+0
+0
+0
+0
+1
+0
+0
+0
+0
+
+
+
+
++1
+0
+−1
++2
+0
+−2
++1
+0
+−1
+
+
+
+
++1
++2
++1
+0
+0
+0
+−1
+−2
+−1
+
+
+
+
+−1
+−1
+−1
+−1
+8
+−1
+−1
+−1
+−1
+
+
+Sharpen
+Uniform blur
+Gaussian blur 3x3
+
+
+0
+−1
+0
+−1
+5
+−1
+0
+−1
+0
+
+
+1
+9
+
+
+1
+1
+1
+1
+1
+1
+1
+1
+1
+
+
+1
+16
+
+
+1
+2
+1
+2
+4
+2
+1
+2
+1
+
+
+2
+
+=== Slide 5 ===
+Convolution Neural Network
+A kernel (also called a filter) is a smaller-sized matrix in comparison to the
+dimensions of the input image, that consists of real valued entries.
+3
+
+=== Slide 6 ===
+Convolution Neural Network
+Data
+1 layer
+Convolution
+Data
+3 layers
+Convolution
+Data
+1 layer
+4
+
+=== Slide 7 ===
+Main advantage of the CNN
+Weights sharing
+5
+
+=== Slide 8 ===
+Basic properties
+Size of the kernel defines the dimensions of the kernels.
+Number of input channels reflects the number of channels of the image
+(grayscale, RGB, etc.)
+Number of output channels defines the number of kernels applied on the
+image, and, therefore, the output of the layer.
+Stride is the size of the step that kernel is moved on the image.
+Padding is system the kernel is placed on the image.
+6
+
+=== Slide 9 ===
+Padding
+One tricky issue when applying convolution is losing pixels on the edges of
+our image. A straightforward solution to this problem is to add extra pixels
+around the boundary of our input image, which increases the effective size
+of the image.
+7
+
+=== Slide 10 ===
+Pooling
+Pooling is a way how to decrease the amount of information transfered
+from one layer to another. The standard way ho to do it is Average Pooling
+and Maximum Pooling.
+8
+
+=== Slide 11 ===
+Pooling
+Data
+1 layer
+Pooling
+Data
+3 layers
+Pooling
+Data
+3 layers
+Data
+1 layer
+9
+
+=== Slide 12 ===
+The Receptive Field Concept
+• Definition: The spatial area of the input image that a specific neuron ”sees”
+at any given time.
+• In the first layer, the receptive field is equal to the Size of the kernel.
+• As we go deeper, each neuron’s receptive field grows, allowing it to detect
+more complex, global features.
+”While a single neuron in Layer 1 might see an edge, a neuron in Layer 5
+might see an entire car.”
+10
+
+=== Slide 13 ===
+Factors Affecting Growth
+The ”view” of a neuron expands based on your architectural choices:
+1. Kernel Size: Larger kernels cover more area but increase parameters.
+2. Stride: Using a Stride > 1 causes the receptive field to jump across the
+image, expanding the ”view” faster.
+3. Pooling: Maximum or Average Pooling aggressively downsamples the image,
+significantly increasing the receptive field for the next layer.
+RFlayer = RFprev + (k −1) × Stridetotal
+11
+
+=== Slide 14 ===
+Why This Matters: 3 × 3 vs. 5 × 5
+The VGG Network proved that stacking two 3 × 3 convolutional layers is better
+than one 5 × 5 layer:
+• Same Receptive Field: Two 3 × 3 layers also ”see” a 5 × 5 area of the input.
+• More Non-linearity: Each 3 × 3 layer is followed by a ReLU, allowing the
+network to learn more complex patterns.
+• Fewer Parameters:
+• One 5 × 5 kernel = 25 weights.
+• Two 3 × 3 kernels = 9 + 9 = 18 weights.
+12
+
+=== Slide 15 ===
+Visualizing Receptive Field Growth
+Input Image (5 × 5)
+Layer 1 (3 × 3)
+Layer 2 (1 × 1)
+3 × 3 Conv
+3 × 3 Conv
+Green Pixel in Layer 2 ”sees”:
+1. A 3 × 3 area in Layer 1.
+2. A 5 × 5 area in the original Image.
+13
+
+=== Slide 16 ===
+1 × 1 Convolutions (Point-wise)
+• Definition: A convolution with a kernel size of 1 × 1 that slides across the
+image.
+• Spatial Impact: It does not change the width or height of the feature map.
+• Channel Impact: It performs a weighted sum across all input channels for
+every individual pixel position.
+• Used extensively in GoogLeNet (Inception) to keep computational costs low
+while increasing network depth and width.
+Output Channelj =
+Cin
+X
+i=1
+Input Channeli × Wi,j + biasj
+14
+
+=== Slide 17 ===
+Point-wise Convolution - Primary Advantages
+1. Dimension Reduction (Bottleneck):
+• Reduces the number of channels before an expensive 3 × 3 or 5 × 5 convolution.
+• Example: Reducing a 192-channel map to 64 channels before processing
+spatially.
+2. Computational Efficiency:
+• Allows the network to be deeper and wider without a massive increase in
+parameters.
+3. Non-Linearity:
+• Every 1 × 1 layer is followed by an activation function (like ReLU), adding more
+learning capacity without changing spatial resolution.
+15
+
+=== Slide 18 ===
+Point-wise Convolution - Dimension Reduction
+Input (W × H × Cin)
+1 × 1 Conv
+Output (W × H × Cout)
+Result: Spatial dimensions (W, H) are pre-
+served, but depth (C) is compressed.
+16
+
+=== Slide 19 ===
+Basic architecture of the CNN
+17
+
+=== Slide 20 ===
+Global Average Pooling (GAP)
+• The Old Way: Flatten all feature maps into one giant vector and feed into
+Dense layers (e.g., AlexNet, VGG).
+• The Modern Way: Instead of flattening, take the average value of each entire
+feature map.
+• If you have 512 feature maps of size 7 × 7, GAP turns them into a single vector
+of length 512.
+• This vector is then fed directly into the final Softmax layer for classification.
+18
+
+=== Slide 21 ===
+Advantages of GAP
+1. Drastic Parameter Reduction:
+• Fully Connected layers often contain 80-90% of a network’s total parameters.
+• GAP has zero trainable parameters.
+2. Reduces Overfitting:
+• By removing massive weight matrices at the end, the network is less likely to
+”memorize” the training data.
+3. Spatial Robustness:
+• Since it averages the whole map, it is more robust to spatial translations of the
+input object.
+4. Interpretability:
+• Enforces a structural correspondence between feature maps and categories.
+19
+
+=== Slide 22 ===
+Diagram: Global Average Pooling
+Feature Maps (W × H × C)
+GAP
+1
+W×H
+P xi,j
+Vector (1 × 1 × C)
+Each spatial map is reduced to a
+single scalar value representing the
+average activation of that feature.
+20
+
+=== Slide 23 ===
+Most important CNN Architectures
+• 1998 LeNet-5 [1]: One of the first CNN architectures designed for handwritten
+digit recognition.
+• 2012 AlexNet [2] won the ImageNet Large Scale Visual Recognition Challenge
+(ILSVRC) with a significant margin. It has eight layers, including five
+convolutional layers and three fully connected layers.
+• 2014 VGG [3] (Visual Geometry Group) Network has a deeper architectures
+than AlexNet, with up to 19 layers. It uses a smaller kernel size (3x3) and the
+same padding for all layers.
+• 2014 GoogLeNet [4] (Inception Network) has a unique architecture of using
+multiple Inception modules, which allow it to use both deep and wide
+networks while keeping the computation cost low.
+21
+
+=== Slide 24 ===
+Most important CNN Architectures
+• 2015 ResNet [5] (Residual Network) uses a shortcut connection between the
+input and output of a layer, allowing the gradient signal to propagate more
+easily through deep networks.
+• 2016 DenseNet [6] (Dense Convolutional Network) connects all layers to each
+other in a dense block and reuses features from all previous layers, making it
+more efficient in parameter usage.
+• 2017 MobileNet [7] is designed to run efficiently on mobile and embedded
+devices by using depthwise separable convolutions, which separate the
+spatial and channel-wise convolutions.
+• 2019 EfficientNet [8] uses a compound scaling method to scale up all
+dimensions of the CNN architecture (depth, width, resolution) in a balanced
+way, leading to better performance and efficiency.
+22
+
+=== Slide 25 ===
+LeNet-5
+Input (28x28x1)
+Conv (6, 5x5, padding=same, tanh)
+AvgPool (2x2, stride=2)
+Conv (16, 5x5,
+padding=valid, tanh)
+AvgPool (2x2,
+stride=2)
+Flatten
+Dense (120, tanh)
+Dense (84, tanh)
+Dense (10, softmax)
+28x28x6
+14x14x6
+10x10x16
+5x5x16
+23
+
+=== Slide 26 ===
+AlexNet
+Input (224x224x3)
+Conv (96, 11x11, stride=4, ReLU)
+MaxPool (3x3, stride=2)
+Conv (256, 5x5,
+padding=same, ReLU)
+MaxPool (3x3, stride=2)
+Flatten
+Dense (4096, ReLU)
+Dense (4096, ReLU)
+Dense (1000, softmax)
+54x54x96
+26x26x96
+26x26x256
+12x12x256
+Conv (384, 3x3,
+padding=same, ReLU)
+Conv (384, 3x3,
+padding=same, ReLU)
+Conv (256, 3x3,
+padding=same, ReLU)
+MaxPool (3x3,
+stride=2)
+12x12x384
+12x12x384
+12x12x256
+Dropout (0.5)
+Dropout (0.5)
+24
+
+=== Slide 27 ===
+VGG-A
+Input (224x224x3)
+Conv (64, 3x3, padding=same, ReLU)
+MaxPool (2x2, stride=2)
+Conv (128, 3x3,
+padding=same, ReLU)
+MaxPool (2x2, stride=2)
+Flatten
+Dense (4096, ReLU)
+Dense (4096, ReLU)
+Dense (1000, softmax)
+224x224x64
+112x112x256
+112x112x128
+56x56x128
+Conv (256, 3x3,
+padding=same, ReLU)
+Conv (256, 3x3,
+padding=same, ReLU)
+Conv (512, 3x3,
+padding=same, ReLU)
+MaxPool (2x2,
+stride=2)
+56x56x256
+56x56x256
+28x28x256
+Conv (512, 3x3,
+padding=same, ReLU)
+MaxPool (2x2,
+stride=2)
+28x28x512
+28x28x512
+Conv (512, 3x3,
+padding=same, ReLU)
+Conv (512, 3x3,
+padding=same, ReLU)
+MaxPool (2x2,
+stride=2)
+14x14x512
+14x14x512
+14x14x512
+7x7x512
+25
+
+=== Slide 28 ===
+GoogLeNet - Inception network
+1x1 convolutions
+3x3 convolutions
+5x5 convolutions
+Filter 
+concatenation
+Previous layer
+3x3 max pooling
+(a) Inception module, na¨ıve version
+1x1 convolutions
+3x3 convolutions
+5x5 convolutions
+Filter 
+concatenation
+Previous layer
+3x3 max pooling
+1x1 convolutions
+1x1 convolutions
+1x1 convolutions
+(b) Inception module with dimension reductions
+Szegedy, C., Liu, W., Jia, Y., Sermanet, P., Reed, S., Anguelov, D., Erhan, D., Vanhoucke, V., Rabinovich, A. (2014). Going Deeper with Convolutions. arXiv.
+https://doi.org/10.48550/ARXIV.1409.4842
+26
+
+=== Slide 29 ===
+GoogLeNet - Inception network
+input
+Conv
+7x7+2(S)
+MaxPool
+3x3+2(S)
+LocalRespNorm
+Conv
+1x1+1(V)
+Conv
+3x3+1(S)
+LocalRespNorm
+MaxPool
+3x3+2(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+2(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+AveragePool
+5x5+3(V)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+AveragePool
+5x5+3(V)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+2(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+AveragePool
+7x7+1(V)
+FC
+Conv
+1x1+1(S)
+FC
+FC
+SoftmaxActivation
+softmax0
+Conv
+1x1+1(S)
+FC
+FC
+SoftmaxActivation
+softmax1
+SoftmaxActivation
+softmax2
+Szegedy, C., Liu, W., Jia, Y., Sermanet, P., Reed, S., Anguelov, D., Erhan, D., Vanhoucke, V., Rabinovich, A. (2014). Going Deeper with Convolutions. arXiv.
+https://doi.org/10.48550/ARXIV.1409.4842
+27
+
+=== Slide 30 ===
+GoogLeNet - Inception network
+DepthConcat
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+AveragePool
+5x5+3(V)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+MaxPool
+3x3+1(S)
+DepthConcat
+Conv
+3x3+1(S)
+Conv
+5x5+1(S)
+Conv
+1x1+1(S)
+Conv
+1x1+1(S)
+FC
+FC
+SoftmaxActivation
+softmax0
+Szegedy, C., Liu, W., Jia, Y., Sermanet, P., Reed, S., Anguelov, D., Erhan, D., Vanhoucke, V., Rabinovich, A. (2014). Going Deeper with Convolutions. arXiv.
+https://doi.org/10.48550/ARXIV.1409.4842
+28
+
+=== Slide 31 ===
+The Residual Learning Intuition
+• In a ”Plain” network, we try to learn a direct mapping H(x).
+• If a layer is redundant (it has already learned everything needed), it must
+learn the Identity Mapping: H(x) = x.
+• Learning H(x) = x with weights and biases is surprisingly difficult for a neural
+network.
+• The Solution: Let the network learn the ”leftover” or Residual F(x) = H(x) −x.
+• If the layer is redundant, it just sets weights to zero, and the mapping
+becomes F(x) + x = 0 + x = x (a perfect identity).
+29
+
+=== Slide 32 ===
+The Skip Connection Mechanism
+• ResNet introduces a ”highway” for information called a Skip Connection.
+• Forward Pass: The signal x is added to the output of the convolutional layers:
+y = F(x) + x.
+• Backward Pass: The skip connection acts as a gradient ”superhighway.”
+• During backpropagation, the gradient ∂y
+∂x = ∂F
+∂x + 1.
+• That ”+1” ensures the gradient never disappears, even if the weights in F(x)
+are tiny.
+30
+
+=== Slide 33 ===
+ResNet Evolution: Basic vs. Bottleneck
+Basic Block
+• Two 3 × 3 convs.
+• Used in shallower ResNets.
+Bottleneck Block
+• 1 × 1 (reduce channels).
+• 3 × 3 (spatial features).
+• 1 × 1 (restore channels).
+• More efficient for very deep models.
+31
+
+=== Slide 34 ===
+ResNet
+• Residual block reformulates the
+problem of learning a mapping
+H(x) by learning the residual
+mapping F(x) = H(x) −x.
+• The original function is therefore
+F(x) + x.
+• This (counter-intuitively) leads into
+faster learning and allows more
+deeper topology.
+weight layer
+weight layer
++
+ReLU
+x
+x
+identity
+F(x)
+F(x) + x
+ReLU
+32
+
+=== Slide 35 ===
+ResNet
+• ResNet introduces skip
+connections that solves the
+problem of the vanishing gradient.
+• ResNet stacks multiple identity
+mappings (convolutional layers
+that do nothing at first), skips those
+layers, and reuses the activations
+of the previous layer.
+• Skipping speeds up initial training
+by compressing the network into
+fewer layers.
+Conv(64, 3x3)
+Conv(64, 3x3)
++
+ReLU
+33
+
+=== Slide 36 ===
+DenseNet
+34
+
+=== Slide 37 ===
+The Paradigm Shift: Vision Transformers (ViT)
+• The Limitation of CNNs: Convolutions are ”local” operators; a neuron only
+sees its small receptive field.
+• The ViT Approach: Treats an image like a sequence of words (tokens).
+• Instead of sliding kernels, ViT uses Self-Attention to weigh the importance of
+every part of the image relative to every other part simultaneously.
+• Performance: When trained on massive datasets (JFT-300M), ViT outperforms
+state-of-the-art CNNs like EfficientNet.
+35
+
+=== Slide 38 ===
+Vision Transformer Pipeline
+1. Patch Projection: The image is split into fixed-size patches (e.g., 16 × 16).
+2. Linear Embedding: Each patch is flattened into a vector.
+3. Position Embeddings: Since Transformers have no ”spatial awareness”
+(unlike CNNs), we must manually add coordinates to each patch.
+4. Transformer Encoder: The vectors pass through Multi-Head Attention layers.
+5. MLP Head: A standard Fully Connected head performs the final classification.
+36
+
+=== Slide 39 ===
+Vision Transformer processing diagram
+Input Image
+Patchify
+Linear Projection
+Transformer
+(Self-Attention)
+Class
+Key difference: CNNs extract fea-
+tures locally. ViT captures global re-
+lationships from the very first layer.
+37
+
+=== Slide 40 ===
+Comparison of CNN vs. Modern Architectures
+Concept / Model
+Key Technical Driver
+Major Impact on Deep Learning
+Standard CNN
+Local receptive field via kernels.
+Efficient spatial feature extraction.
+AlexNet / VGG
+Stacked depth and ReLU.
+Proved ”Deeper is Better” for accuracy.
+1x1 Conv
+Channel-wise bottleneck.
+Massive parameter reduction; Inception modules.
+ResNet
+Skip connections (Residuals).
+Solved vanishing gradient; enabled 100+ layers.
+GAP Layer
+Spatial averaging before Softmax.
+Replaced heavy Dense layers; reduced overfitting.
+ViT
+Global Self-Attention.
+Shifted focus from local kernels to global tokens.
+38
+
+=== Slide 41 ===
+References i
+1. LeCun, Yann, Léon Bottou, Yoshua Bengio, and Patrick Haffner.
+”Gradient-based learning applied to document recognition.” Proceedings of
+the IEEE 86, no. 11 (1998): 2278-2324.
+2. Krizhevsky, Alex, Ilya Sutskever, and Geoffrey E. Hinton. ”Imagenet
+classification with deep convolutional neural networks.” Communications of
+the ACM 60, no. 6 (2017): 84-90.
+3. Simonyan, Karen, and Andrew Zisserman. ”Very deep convolutional networks
+for large-scale image recognition.” arXiv preprint arXiv:1409.1556 (2014).
+39
+
+=== Slide 42 ===
+References ii
+4. Szegedy, Christian, Wei Liu, Yangqing Jia, Pierre Sermanet, Scott Reed,
+Dragomir Anguelov, Dumitru Erhan, Vincent Vanhoucke, and Andrew
+Rabinovich. ”Going deeper with convolutions.” In Proceedings of the IEEE
+conference on computer vision and pattern recognition, pp. 1-9. 2015.
+5. He, Kaiming, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. ”Deep residual
+learning for image recognition.” In Proceedings of the IEEE conference on
+computer vision and pattern recognition, pp. 770-778. 2016.
+6. Huang, G., Z. Liu, L. Maaten, and K. Weinberger. ”Densely Connected
+Convolutional Networks. Computer Vision and Pattern Recognition.” arXiv
+preprint arXiv:1608.06993 (2016).
+40
+
+=== Slide 43 ===
+References iii
+7. Howard, Andrew G., Menglong Zhu, Bo Chen, Dmitry Kalenichenko, Weijun
+Wang, Tobias Weyand, Marco Andreetto, and Hartwig Adam. ”Mobilenets:
+Efficient convolutional neural networks for mobile vision applications.” arXiv
+preprint arXiv:1704.04861 (2017).
+8. Tan, Mingxing, and Quoc Le. ”Efficientnet: Rethinking model scaling for
+convolutional neural networks.” In International conference on machine
+learning, pp. 6105-6114. PMLR, 2019.
+41
+
+=== Slide 44 ===
+Questions?

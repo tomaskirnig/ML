@@ -1,0 +1,1233 @@
+=== Slide 1 ===
+Machine Learning
+Time Series Analysis
+Jan Platoš
+November 16, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Time Series Analysis
+
+=== Slide 3 ===
+Time Series Analysis
+What is forecasting?
+• Procedure of creating a model able to predict future values of the target
+variable.
+• Usually provides prediction as a single number or an interval.
+• Forecasting shares many aspects with regression analysis but with one major
+difference:
+• Regression analysis deals with prediction of current value based on current
+data.
+• Forecasting deals with prediction of future value based on historical data.
+1
+
+=== Slide 4 ===
+Forecasting applications
+• Forecasting is not a niche area of data science – it is a more common
+discipline than you might think.
+• Weather – the most common example, everybody can think of that.
+• Energy – consumption of electricity, natural gas, etc; peak value forecasting.
+• Informatics – service load forecasts can be used for JIT container spinning.
+• Sales – consumer demand for certain products.
+• Finance – stock price prediction – don’t try this at home :-)
+• What would you like to forecast?
+2
+
+=== Slide 5 ===
+Forecasting methods limits
+• Some things are easier to forecast than others.
+• We need to determine whether providing a forecast can even be done in the
+first place.
+• E.g. forecasting next hour’s temperature is no big deal, but predicting the
+next lottery numbers is a whole different story.
+• We need to take several factors into account:
+• Do we have enough data available?
+• Do we fully understand all factors that can impact the target variable?
+• Does our forecast itself affect the target variable?
+• How distant are the values we are forecasting?
+3
+
+=== Slide 6 ===
+Forecasting methods limits
+• Take electricity consumption forecasting as an example.
+• Electricity consumption is a common variable to forecast, so data availability
+shouldn’t be an issue.
+• Consumption is mainly driven by weather, calendar and economic conditions –
+these factors are easily understandable.
+• We usually do not affect the target variable with our forecasts.
+• Given these preconditions, the forecasts could be very precise with the right
+model.
+• However, accuracy still depends on whether we want short-term or long-term
+forecasts.
+4
+
+=== Slide 7 ===
+Forecasting methods limits
+• Another good example is stock price forecasting.
+• We have plenty of data available, as in the previous case1.
+• We have a limited understanding of the external factors influencing stock prices.
+• Forecasted prices have a direct effect on the prices themselves.
+• Stock prices essentially become their own forecasts – people will immediately
+adjust the price they are willing to pay.
+• Given these preconditions, the forecasting model’s abilities are very limited,
+and we should be aware of it.
+1You can take a look at https://finance.yahoo.com/
+5
+
+=== Slide 8 ===
+Time series
+• A time series is simply a series of data points ordered in time.
+• Each data point has a timestamp assigned.
+• An essential feature is the sampling frequency, e.g. hourly, weekly, monthly, …
+• We distinguish between two main types of time series data:
+• Univariate – only one variable is varying over time.
+• One sensor measuring temperature in a room every minute.
+• Multivariate – multiple variables are varying over time.
+• Two sensors measuring temperature and humidity in a room every minute.
+• There are multiple ways of categorizing time series data, but this one is the
+most common.
+6
+
+=== Slide 9 ===
+Time series example
+7
+
+=== Slide 10 ===
+Multivariate time series
+• The number of covariate time series in the dataset significantly impacts
+method selection.
+• Covariate time series have to be aligned to each other and share the same
+sampling frequency.
+• Imagine multiple independent sensors.
+• Each sensor started measuring at a different point in time – may lead to
+misalignment – may be fixed by shifting.
+• Each sensor can have its own sampling frequency – may be fixed by resampling.
+• These circumstances make analysis of raw data very hard, but both issues can
+be fixed during the preprocessing phase.
+8
+
+=== Slide 11 ===
+Multivariate time series example
+9
+
+=== Slide 12 ===
+Time dependent variables
+• There are two types of variables in the case of multivariate time series:
+• Endogenous
+• A variable that depends on other variables in a model.
+• Its value changes because of changes to its relationships with other variables in
+the same model.
+• i.e. the variable you forecast.
+• Exogenous
+• A variable that depends on external factors outside the model.
+• Changes in the values of these variables influence the endogenous variables.
+• Not every exogenous variable is important, because it can have a strong
+correlation with other exogenous variables.
+10
+
+=== Slide 13 ===
+Forecast horizon and forecast types
+• Forecast horizon is a very important parameter in the model definition phase.
+• It is the length of time into the future for which forecasts are produced by
+the model.
+• Forecasting can be either short-term or long-term. The precise definition
+depends heavily on the sampling frequency and the dataset domain.
+• E.g. for hourly-sampled electricity consumption, the next 24 hours could be
+considered short-term, while for weekly-sampled cosmetic product sales, the
+next 4 weeks could be considered short-term as well.
+• It’s more reasonable to treat the forecast horizon as a number of time steps
+of the sampling frequency into the future.
+11
+
+=== Slide 14 ===
+Forecast horizon and forecast types
+• The simplest type of forecast is a plain next-value forecast, e.g. tomorrow’s
+stock price of Tesla.
+• The forecast horizon length is one in this case, since we forecast only a single
+value.
+• With longer forecast horizons we distinguish between two approaches:
+• Direct – make all predictions at once, with no relationship among the
+forecasted values.
+• Cumulative – make one prediction at a time and feed the output back into the
+model.
+12
+
+=== Slide 15 ===
+Cumulative forecasting
+• The cumulative approach takes the forecasts of previous values into account
+and uses them as additional input variables for the model.
+• Many traditional methods (simple autoregressive models) are built on this
+methodology.
+• The advantage of this approach is the need for only one model.
+• The final forecast for the whole forecast horizon can be assembled from the
+partial next-value forecasts.
+• The main disadvantage is the accumulation of forecast error through the
+forecast horizon.
+• This can lead to increasing error over the period being forecasted.
+13
+
+=== Slide 16 ===
+Direct forecasting
+• The direct approach treats forecasts as independent variables.
+• There is no error accumulation.
+• The disadvantage of this approach is its complexity.
+• Multiple models or heavy preprocessing of the data are usually needed.
+• Complexity depends, to a certain extent, on the specific model.
+• Models may provide either scalar (e.g. regression tree) or vector output (e.g.
+neural network).
+• There is no need for multiple models if the model is capable of vector output.
+14
+
+=== Slide 17 ===
+Forecasting methods
+• There is a wide variety of methods available.
+• You can divide them basically into three main groups:
+• Traditional statistical methods
+• Machine learning and deep learning
+• Hybrid models
+15
+
+=== Slide 18 ===
+Traditional statistical methods
+• Many different methods and their modifications.
+• Based on some sort of linear combination of past values.
+• Exponential smoothing, autoregression, moving average and many
+modifications, e.g. (S)ARIMA(X).
+• Usually useful for smaller datasets.
+• Multi-step forecasting uses the cumulative approach.
+• Many essential properties are still used in modern approaches
+(autoregression, differencing, etc).
+• forecast2 package in R or statsmodels3 in Python.
+2https://www.rdocumentation.org/packages/forecast
+3https://www.statsmodels.org/
+16
+
+=== Slide 19 ===
+Short look at simple traditional approaches
+Exponential smoothing
+• The most basic variant is a plain moving average.
+• All future forecasts are equal to a simple average of the observed data.
+• The average method assumes that all observations are of equal importance.
+• We usually want something less extreme. It is sensible to attach larger
+weights to more recent observations than to observations from the distant
+past.
+yT+1|T = αyT + α(1 −α)yT−1 + α(1 −α)2yT−2 + ...
+• α ∈(0, 1) is the smoothing parameter.
+17
+
+=== Slide 20 ===
+Short look at simple traditional approaches
+Autoregressive models
+• The term autoregression indicates that it is a regression of the variable
+against itself.
+• We forecast the variable of interest using a linear combination of past values
+of the variable.
+• The model may be viewed as an extension of exponential smoothing – the
+core idea is similar, but we use multiple “smoothing” parameters.
+• You often see the notation AR(p), where p denotes the number of past values
+used.
+yt = c + ϕ1yt−1 + ϕ2yt−2 + ϕ3yt−3 + ... + ϕpyt−p + ϵt
+• ϵt is normally distributed white noise with mean zero and variance one.
+18
+
+=== Slide 21 ===
+Machine learning in the time-series forecasting domain
+• Traditional approaches were designed specifically for time-dependent data
+and forecasting.
+• Machine learning algorithms do not provide time series forecasting support
+out of the box, because they were not designed for it in the first place.
+• They do not provide an implicit way to capture the interdependence between
+observations like, e.g., AR(p) models.
+• Every feature vector is treated independently, so the time-related part of the
+data is ignored.
+19
+
+=== Slide 22 ===
+Machine learning in the time-series forecasting domain
+• Information about the time-dependency of individual vectors has to be
+captured through engineered features.
+• Many popular algorithms are based on decision trees.
+• There is another complication – tree-based machine learning algorithms are
+unable to extrapolate trends.
+• This issue is caused by the fact that forecast values from
+regression-tree-based learners are averaged target-variable values of
+samples belonging to the same leaf.
+• Thus you can’t predict a higher value than you’ve already seen in the training
+set.
+20
+
+=== Slide 23 ===
+Machine learning in the time-series forecasting domain
+• The good news is that every mentioned issue can be overcome by careful
+data preprocessing and feature engineering.
+• Their versatility in feature engineering is an indisputable advantage.
+• Machine learning is not limited to using only the endogenous variable like
+other statistical approaches – it is no problem to include many exogenous
+variables in the model as well.
+• You can even handle data with complex seasonal patterns using careful
+preprocessing, which would be very problematic for traditional approaches.
+• Machine learning algorithms can outperform statistical approaches if the
+dataset is big enough, with lower computational complexity.
+21
+
+=== Slide 24 ===
+Machine learning - capturing interdependence
+• There is no autoregressive part in the model by default.
+• If we want to include past values in the model, we need to engineer
+additional features.
+• A common technique is adding so-called lagged values of the original
+variables as new features.
+• This can be done not only for the target variable but for exogenous variables
+as well.
+• We are not limited to raw lagged values – a common practice is including
+summary statistics of past fixed-length periods, e.g. the mean of values for
+the past 24 hours.
+• It’s also usual practice to include calendar features, e.g. day of the week,
+month, whether the current day is a holiday, etc.
+22
+
+=== Slide 25 ===
+Machine learning - capturing interdependence - example
+Time
+Consumption
+Temperature
+7 a.m.
+7000
+12
+8 a.m.
+8000
+13
+9 a.m.
+8500
+13
+10 a.m.
+8700
+14
+11 a.m.
+9000
+15
+12 p.m.
+9100
+16
+13 p.m.
+9400
+17
+14 p.m.
+9900
+17
+Table 1: Example of raw data. Consumption is the forecasted variable.
+23
+
+=== Slide 26 ===
+Machine learning - capturing interdependence - example
+Time
+Consumption
+Temperature
+Consumptiont−1
+Temperaturet−1
+7 a.m.
+7000
+12
+NaN
+NaN
+8 a.m.
+8000
+13
+7000
+12
+9 a.m.
+8500
+13
+8000
+13
+10 a.m.
+8700
+14
+8500
+13
+11 a.m.
+9000
+15
+8700
+14
+12 p.m.
+9100
+16
+9000
+15
+13 p.m.
+9400
+17
+9100
+16
+14 p.m.
+9900
+17
+9400
+17
+Table 2: Example of lagged data. Consumption is the forecasted variable.
+24
+
+=== Slide 27 ===
+Machine learning - capturing interdependence
+Minimum lag number
+Beware that the length of the forecast horizon is a minimal lag number.
+Examples
+• We are doing a short-term forecast of electricity consumption for the next 24
+hours with hourly-sampled data. The minimum lag of a variable is 24
+because of this. If we include values with a shorter lag, our forecast would be
+based on currently unknown values.
+• Imagine it’s now midnight and you forecast consumption at noon tomorrow.
+If you include consumption with lag 1 as a feature (i.e. consumption in the
+last hour), you would need to know the real consumption at 11 a.m. tomorrow.
+• This is obviously not possible, because you would need an oracle for this –
+and then no forecasting model would be needed :-)
+25
+
+=== Slide 28 ===
+Machine learning - capturing interdependence
+• We can add as many lagged values as needed using this approach.
+• It’s worth noting that the first instances in the dataset must be dropped
+before training the model, since we do not know the past (lagged) values for
+them.
+26
+
+=== Slide 29 ===
+Common properties of time series
+• You will usually come across these four terms describing time series
+properties in the literature:
+• Autocorrelation
+• Trend
+• Seasonality
+• Stationarity
+• Each of these properties is important and influences the choice of model and
+preprocessing steps.
+27
+
+=== Slide 30 ===
+Common properties of time series
+Autocorrelation
+• Correlation measures the extent of
+a linear relationship between two
+variables.
+• Autocorrelation measures the linear
+relationship between current and
+lagged values of a time series.
+• High autocorrelation is a positive
+phenomenon, since the current
+value depends on past values, and
+this dependency can be included in
+the model.
+0
+10
+20
+30
+40
+50
+Lag
+0.88
+0.90
+0.92
+0.94
+0.96
+0.98
+1.00
+Autocorrelation
+Consumption autocorrelation
+Figure 1: Consumption autocorrelation
+function values for lags from 0 to 48.
+28
+
+=== Slide 31 ===
+Common properties of time series
+Trend
+• Trend is a long-term increase or
+decrease in the data.
+• It does not have to be linear – it can
+be exponential, polynomial, etc.
+• Trend can change direction over the
+long run, going from an increasing
+trend to a decreasing trend.
+Figure 2: Example of different trend types.
+29
+
+=== Slide 32 ===
+Common properties of time series
+Seasonality
+• A seasonal pattern occurs when a
+time series is affected by seasonal
+factors.
+• It can be a month of the year or a
+day of the week, for example.
+• Seasonality is always of a fixed and
+known frequency.
+Figure 3: Example of seasonality.
+30
+
+=== Slide 33 ===
+Common properties of time series
+Cycle vs. Seasonality
+• Many people confuse cyclic behaviour with seasonal behaviour.
+• If the fluctuations are not of a fixed frequency, they are cyclic.
+• If the frequency is unchanging and associated with some aspect of the
+calendar, the pattern is seasonal.
+• Cyclic fluctuations can be associated, for example, with economic conditions
+(business cycle).
+31
+
+=== Slide 34 ===
+Common properties of time series
+Stationarity
+• A stationary time series doesn’t depend on the time at which the series is
+observed.
+• Most intuitively, the time series has the same mean and variance over time.
+• Time series with trends or seasonality are not stationary – the trend and
+seasonality affect the value of the series at different times.
+• If a cycle is present, the time series could still be stationary – cycles are
+aperiodic.
+32
+
+=== Slide 35 ===
+Common properties of time series
+Stationarity
+• A white noise series is stationary – it doesn’t matter when you observe it, it
+should look much the same at any point in time.
+• A stationary time series will have no predictable patterns in the long term.
+• It may seem that making a time series stationary would make it
+unpredictable. The opposite is true – if you can extract trend and seasonal
+patterns from the series, you can forecast them separately, and the
+remaining variance in the stationary series can often be explained by past
+values or exogenous variables.
+33
+
+=== Slide 36 ===
+Trend and seasonality combined
+34
+
+=== Slide 37 ===
+Preprocessing the data
+As we saw on the previous slide – there is a wide variety of trend, seasonality and
+variance combinations.
+Our goal is usually to remove these factors from the time series in the
+preprocessing phase so it becomes stationary (ideally).
+We can use these steps for doing so:
+• Transformation
+• Differencing
+• Decomposition
+35
+
+=== Slide 38 ===
+Preprocessing the data
+Transformation
+• Our goal is to stabilize the variance over time.
+• The most common are logarithmic or Box-Cox4 transformations.
+• Note that the logarithmic transformation works only for positive values;
+zeroes can be fixed by adding a small constant.
+• If the numbers are negative, you can use Box-Cox instead.
+ylog
+t
+= loga (yt)
+yoriginal
+t
+= a(ylog
+t
+)
+4https://www.statisticshowto.com/box-cox-transformation/
+36
+
+=== Slide 39 ===
+Preprocessing the data
+Transformation
+37
+
+=== Slide 40 ===
+Preprocessing the data
+Differencing
+• Computing the differences between consecutive observations.
+• Differencing can help stabilize the mean of a time series by removing
+changes in its level, thereby eliminating (or reducing) trend and seasonality.
+• Differencing can have several orders, or be based on seasonality. The most
+common is first-order differencing. The order tells you how many
+differencing operations were performed on the time series.
+1st order: y′
+t = yt −yt−1
+2nd order: y′′
+t = y′
+t −y′
+t−1
+38
+
+=== Slide 41 ===
+Preprocessing the data
+Differencing
+• A seasonal difference is the difference between an observation and the
+previous observation from the same season. These are also called “lag-m
+differences,” as we subtract the observation after a lag of m periods.
+y′
+t = yt −yt−m
+39
+
+=== Slide 42 ===
+Preprocessing the data
+Differencing
+40
+
+=== Slide 43 ===
+Preprocessing the data
+Decomposition
+• Time series data can exhibit a variety of patterns, and it is often helpful to
+split a time series into several components, each representing an underlying
+pattern category.
+• Decomposed time series usually have these three components:
+• Trend component
+• Seasonal component
+• Residual component
+• Decomposition can be additive or multiplicative. Multiplicative
+decomposition is less frequent, but can be used for time series with
+non-constant variance. Usual practice is to transform the time series first so
+it has constant variance, then employ the additive approach.
+41
+
+=== Slide 44 ===
+Preprocessing the data
+Decomposition
+• Assuming additive decomposition:
+yt = Tt + St + Rt
+• Tt is the trend component, St is the seasonal component and Rt is the
+remainder (residual) component.
+• The seasonal component is periodic and thus trivial to predict. Trend can be
+extrapolated if present. The forecasting model usually predicts only the
+residual component and uses trend and seasonal components as additional
+exogenous variables.
+• All three components are added together after the forecast phase, and
+preprocessing steps are reversed to obtain the raw value of the endogenous
+variable.
+42
+
+=== Slide 45 ===
+Preprocessing the data
+Decomposition using STL
+43
+
+=== Slide 46 ===
+Time Series Analysis - Assessing Model Effectiveness
+All models are wrong, but some are useful. – George E. P. Box
+• Every model you create is able to provide you with some number as a
+forecast.
+• Models are not equal, and it is always important to evaluate them.
+• Several metrics focus on the amount of error in the forecasts from different
+perspectives.
+• We will list the most common ones, but note that other metrics or
+domain-specific variants exist.
+• Usually we use multiple metrics for model accuracy assessment.
+44
+
+=== Slide 47 ===
+Time Series Analysis - Assessing Model Effectiveness
+• Mean Absolute Error (MAE) – the average of the absolute difference between
+the predicted and actual value. Highly affected by outliers.
+MAE = 1
+n
+n
+∑︂
+i=1
+|yi −g(Xi)|
+45
+
+=== Slide 48 ===
+Time Series Analysis - Assessing Model Effectiveness
+• Mean Squared Error (MSE) – the average of the squared difference between
+the predicted and actual value. Differentiable, so it may be used for
+optimization.
+MSE = 1
+n
+n
+∑︂
+i=1
+(︁
+yi −g(Xi)
+)︁2
+• Root Mean Squared Error (RMSE) – the square root of the average of the
+squared difference between the predicted and actual value. Able to penalize
+large errors.
+RMSE =
+⌜⃓⃓
+⎷1
+n
+n
+∑︂
+i=1
+(︁
+yi −g
+(︁
+Xi
+)︁)︁2
+46
+
+=== Slide 49 ===
+Time Series Analysis - Assessing Model Effectiveness
+• The effectiveness of linear regression models can be evaluated with a
+measure known as R2-statistics, or coefficient of determination.
+• The standard Sum of Squared Error is defined for a model g(X) as:
+SSE =
+n
+∑︂
+i=1
+(︁
+yi −g(Xi)
+)︁2
+• The Squared Error of the response variable about its mean is defined as:
+SST =
+n
+∑︂
+i=1
+⎛
+⎝yi −
+n
+∑︂
+j=1
+yj
+n
+⎞
+⎠
+2
+=
+n
+∑︂
+i=1
+(yi −y)2
+47
+
+=== Slide 50 ===
+Time Series Analysis - Assessing Model Effectiveness
+• The R2-statistics is then defined as:
+R2 = 1 −SSE
+SST
+• The value is always between 0 and 1; higher values are more desirable.
+• For high-dimensional data, the adjusted version is more accurate:
+R2 = 1 −(n −d)SSE
+(n −1)SST
+• The R2-statistics is not applicable to nonlinear models.
+• Nonlinear regression may be evaluated using pure SSE5.
+5https:
+//statisticsbyjim.com/regression/r-squared-invalid-nonlinear-regression/
+48
+
+=== Slide 51 ===
+Time Series Analysis - Assessing Model Effectiveness
+• Mean Absolute Percentage Error (MAPE) – the average percentage error
+between the predicted and actual value. Scale invariant.
+MAPE = 100
+n
+n
+∑︂
+i=1⃓⃓⃓⃓
+yi −g(Xi)
+yi⃓⃓⃓⃓
+• It fails if some actual values are equal to zero.
+• If any true values are very close to zero, the corresponding absolute
+percentage errors will be extremely high, biasing the MAPE.
+49
+
+=== Slide 52 ===
+Time Series Analysis - Assessing Model Effectiveness
+50
+
+=== Slide 53 ===
+Time Series Analysis - Assessing Model Effectiveness
+• Symmetric Mean Absolute Percentage Error (SMAPE) – the symmetric
+average percentage error between the predicted and actual value.
+SMAPE = 100
+n
+n
+∑︂
+i=1⃓⃓
+yi −g(Xi)⃓⃓
+|yi|+⃓⃓g
+(︁
+Xi
+)︁⃓⃓
+2
+• A limitation of SMAPE is that if the actual or forecast value is 0, the error
+explodes to the upper limit of error – 200%.
+51
+
+=== Slide 54 ===
+Model evaluation methods
+• We know several methods for evaluating models on vector data, e.g. k-fold
+CV, leave-one-out, or a traditional train/test split.
+• These methods are not directly applicable in the time series domain,
+because they rely on random (with or without stratification) division of
+unordered data into training and testing sets.
+• We must be very careful when splitting time series data into groups, because
+of temporal dependencies.
+• We must use methods specific to the time series domain to prevent data
+leakage.
+52
+
+=== Slide 55 ===
+Model evaluation methods
+Train/test set split
+• The simplest method of the ones mentioned.
+• Take the part of the data up to a specific timestamp, in chronological order,
+as the training set.
+• The test set consists of the data following that timestamp.
+• This way you ensure there is no information leakage, since “future” data are
+strictly separated from the training set.
+• You can, of course, employ a validation set as well – validation data must lie
+between the train and test split timestamps.
+• A disadvantage of this method is that an arbitrarily chosen test set may lead
+to bias (either too good or too bad results).
+53
+
+=== Slide 56 ===
+Model evaluation methods
+Train/test set split
+54
+
+=== Slide 57 ===
+Model evaluation methods
+Cross validation
+• This method is very similar to classical k-fold CV.
+• It splits the dataset into multiple different training and test sets as well.
+• The error on each split is averaged to compute a robust estimate of model
+error.
+• The split is chronological, as before, but we use a so-called time window.
+• The time window can be either fixed or expanding (sometimes called nested).
+55
+
+=== Slide 58 ===
+Model evaluation methods
+Cross validation
+• A fixed time window uses the same timespan in each split, so training and
+testing sets are the same size each time. The fixed window is shifted by the
+test set length in each split.
+• An expanding time window uses only the same test-set size. The training set
+starts small and expands by the previous split’s test set. The test set shifts in
+each split.
+• The fixed time window approach is fairer for comparing model performance
+across splits, since each model has the same amount of training data
+available.
+• The expanding time window approach is more realistic, since you’d expect
+the model to be re-trained periodically as more data becomes available,
+rather than trained only once.
+56
+
+=== Slide 59 ===
+Model evaluation methods
+Cross validation - expanding window
+57
+
+=== Slide 60 ===
+Model evaluation methods
+Cross validation - fixed window
+58
+
+=== Slide 61 ===
+Visual evaluation of the model
+• The metrics above give you global information about the amount of error in
+the model.
+• Sometimes it’s desirable to focus on specific aspects of the model.
+• You may want to see how errors are distributed according to calendar features,
+for example.
+• It is very useful to analyze the residual errors of the model, e.g. whether they
+are stationary or normally distributed.
+• The visualization techniques used depend on the specific case, but scatter
+plots, histograms and box plots are commonly employed.
+59
+
+=== Slide 62 ===
+Visual evaluation of the model
+Residual auto-correlation
+If there are correlations between residuals, then information is left in the
+residuals which should be used when computing forecasts.
+Zero mean
+If the residuals have a mean other than zero, then the forecasts are biased.
+• Note: residual errors in a time series model are what is left over after fitting a
+model.
+• i.e. the difference between the observations and the corresponding fitted
+values (et = yt −yf).
+• You can use a histogram, Q-Q plot or ACF plot for this task.
+• It can also be useful to plot the true and forecasted values in a scatter plot –
+mostly done for linear models, where the majority of points should be
+centered around the regression line.
+60
+
+=== Slide 63 ===
+Visual evaluation of the model - examples
+61
+
+=== Slide 64 ===
+Visual evaluation of the model - examples
+62
+
+=== Slide 65 ===
+Deep Learning for Time Series
+Forecasting
+
+=== Slide 66 ===
+Why Deep Learning for Time Series? Local vs. Global Models
+Local Models & Tree Limitations
+• Local Paradigm: Classical methods fit
+one separate model per time series
+(10,000 products = 10,000 ARIMA
+models). Cannot share patterns
+across series.
+• No Extrapolation: Decision trees
+average leaf values and cannot
+extrapolate trends beyond training
+min/max.
+• Manual Feature Engineering:
+Requires hand-crafted lags and
+rolling windows.
+Global Deep Learning Paradigm
+• One Global Model: A single neural
+network trained jointly across
+thousands of related series learns
+shared seasonality, holiday spikes,
+and cold-start dynamics.
+• End-to-End Representation: Learns
+temporal features directly from raw
+sequences.
+• Native Multi-Horizon & Probabilistic:
+Predicts entire future trajectories and
+uncertainty intervals natively.
+63
+
+=== Slide 67 ===
+Tensor Representation & Taxonomy of Time-Series Inputs
+Using a sliding window of lookback length L and forecast horizon H, we convert
+time series into 3D tensors:
+X ∈RBatch×L×Cin
+−→
+ˆY ∈RBatch×H×Cout
+Three Distinct Input Categories at Forecast Origin t
+1. Past-Observed Inputs (xt−L+1:t): Historical target values y and noisy covariates
+known only up to time t (e.g., actual sales, sensor readings, past weather).
+2. Known Future Covariates (zt+1:t+H): Deterministic or planned features available for
+the future horizon (e.g., day of week, holidays, scheduled promotions, weather
+forecasts).
+3. Static Metadata (s): Time-invariant entity attributes (e.g., store ID, product category,
+sensor region), typically injected via learned embeddings.
+64
+
+=== Slide 68 ===
+Multi-Horizon Decoding Strategies in Deep Learning
+How does a neural network output H future steps (ˆyt+1, . . . , ˆyt+H)?
+1. Autoregressive
+• Predict one step ˆyt+1, feed it back as
+input to predict ˆyt+2, and repeat H
+times.
+• Pros: Can generate arbitrary horizon
+lengths H at inference time.
+• Cons: Suffers from error
+accumulation and exposure bias
+(Teacher Forcing vs. inference
+mismatch).
+2. Direct Multi-Horizon Head
+• The final projection layer maps the
+latent representation directly to an
+H-dimensional vector:
+ˆyt+1:t+H = Woutht + bout ∈RH
+• Pros: Zero error accumulation, fast
+single-pass inference.
+• Cons: Fixed output horizon H
+determined at training time.
+65
+
+=== Slide 69 ===
+Probabilistic Forecasting: Predicting Uncertainty Intervals
+In supply chain, energy, and finance, a single point forecast ˆyt+h is
+insufficient—decision-makers need prediction intervals (e.g., P10–P90).
+1. Parametric (DeepAR Approach)
+• Network outputs distribution
+parameters (µt+h, σt+h) (using
+Softplus to enforce σ > 0).
+• Minimizes Gaussian Negative
+Log-Likelihood (NLL):
+LNLL = 1
+2 log(2πσ2) + (y −µ)2
+2σ2
+• Enables Monte Carlo sampling of
+future trajectories.
+2. Non-Parametric (Quantile Heads)
+• Makes no distributional assumptions
+(handles skewed or bimodal
+demand).
+• Outputs Q quantiles simultaneously
+(e.g., q ∈{0.1, 0.5, 0.9}).
+• Trained via asymmetric Pinball
+(Quantile) Loss:
+Lq(y, ˆy) = max
+(︁
+q(y −ˆy), (q−1)(y −ˆy)
+)︁
+66
+
+=== Slide 70 ===
+Recurrent, Convolutional &
+Decomposition Architectures
+
+=== Slide 71 ===
+Recurrent Architectures: LSTM Seq2Seq & DeepAR
+• Encoder-Decoder Setup:
+• Encoder LSTM: Reads lookback window (xt−L+1, . . . , xt) sequentially,
+compressing historical state into (ht, ct).
+• Decoder LSTM: Unrolls over h = 1 . . . H, taking previous target yt+h−1
+concatenated with known future covariates zt+h to predict distribution
+parameters (µt+h, σt+h).
+• Strengths: Naturally handles variable sequence lengths and step-by-step
+covariate injection.
+• Bottlenecks: Sequential recurrence prevents parallel GPU training across
+time steps, and gradients decay over long lookback windows (L > 200).
+67
+
+=== Slide 72 ===
+Temporal Convolutional Networks (TCN): Causal & Dilated Conv
+How do we use 1D CNNs for fast parallel sequence processing without leaking
+future data?
+• Causal Convolution: Output at step t
+depends only on inputs at ≤t (via
+asymmetric left-padding).
+• Dilated Convolution: Filter skips d −1
+elements between taps
+(d = 1, 2, 4, . . . ), expanding the
+receptive field exponentially without
+pooling!
+(F ∗d x)t =
+k−1
+∑︂
+i=0
+F(i) · xt−d·i
+Input
+d = 1
+d = 2
+ˆyt
+d = 4
+68
+
+=== Slide 73 ===
+Worked Example: Calculating TCN Receptive Field
+For a causal dilated 1D CNN with kernel size k and exponential dilation dl = 2l−1 at
+layer l ∈{1, . . . , M}, the receptive field (number of past time steps seen by ˆyt) is:
+RF = 1 + (k −1)
+M
+∑︂
+l=1
+2l−1 = 1 + (k −1)(2M −1)
+Problem: Hourly Electricity Load Forecasting
+We have hourly data and want the network to see at least 1 full week of history (L = 168
+hours) using kernel size k = 3. How many dilated layers M are required?
+1. Set inequality: 1 + (3 −1)(2M −1) ≥168 =⇒2(2M −1) ≥167
+2. Simplify: 2M −1 ≥83.5 =⇒2M ≥84.5
+3. Since 26 = 64 < 84.5 and 27 = 128 ≥84.5, we need only M = 7 layers!
+4. Exact receptive field: RF = 1 + 2(128 −1) = 255 hours (≈10.6 days).
+69
+
+=== Slide 74 ===
+N-BEATS & N-HiTS: Pure MLP with Residual Decomposition
+N-BEATS (Oreshkin et al., 2020) proved that pure Dense (MLP) networks without
+RNNs or Attention can beat hybrid models:
+• Doubly Residual Architecture: Each MLP block produces two outputs:
+• A partial Forecast ˆyl (summed across all blocks: ˆy = ∑︁
+l ˆyl).
+• A Backcast ˆxl (reconstructs the input; subtracted before the next block:
+xl+1 = xl −ˆxl, forcing deeper blocks to model only unexplained residuals).
+• Interpretable Basis Expansion: Constrains block outputs to a Polynomial
+basis (Trend) and a Fourier sine/cosine basis (Seasonality)—a differentiable
+neural equivalent of STL decomposition!
+• N-HiTS: Extends N-BEATS with multi-rate signal sampling and hierarchical
+interpolation, dramatically accelerating long-horizon forecasting (H > 500).
+70
+
+=== Slide 75 ===
+Transformers & Foundation Models
+for Time Series
+
+=== Slide 76 ===
+Why Naive Transformers Failed on Time Series (The DLinear Shock)
+Early attempts (Informer, Autoformer) applied Self-Attention directly to individual
+time steps (x1, . . . , xL) and struggled:
+• Permutation Invariance: Self-Attention treats inputs as an unordered set;
+positional encodings cannot fully preserve strict temporal ordering.
+• Low Semantic Density: Unlike a word token in NLP, a single scalar value (e.g.,
+21.4◦C) carries almost no semantic meaning on its own.
+• Quadratic Complexity O(L2): Computing attention over L = 1,000 steps is
+computationally wasteful and prone to overfitting noise.
+The DLinear Wake-Up Call (Zeng et al., 2023)
+Decomposing the series via a moving average (X = Xtrend + Xrem) and applying
+just two single linear layers (‘Linear(L, H)‘) outperformed complex Transformers
+by 20–50% on standard benchmarks!
+71
+
+=== Slide 77 ===
+Modern Time-Series Transformers: PatchTST & iTransformer
+Two architectural breakthroughs fixed Transformers for time series by redefining
+what constitutes a token:
+1. PatchTST (Patching Time)
+• Groups contiguous steps into
+sub-series patches (length P = 16,
+stride S = 8, just like ViT).
+• Captures local slopes/shapes and
+shrinks token count by 8×.
+• Channel Independence: Processes
+each variable separately with
+shared weights.
+2. iTransformer (Inverted Axes)
+• Embeds the entire lookback series
+of variable c into a single token
+hc ∈RD.
+• Self-Attention across Variables:
+Captures multivariate
+cross-correlations (e.g., temp ↔
+load).
+• FFN across Time: Learns temporal
+representations per variable.
+72
+
+=== Slide 78 ===
+Temporal Fusion Transformer (TFT): Industrial Standard
+Designed specifically for complex, real-world multi-horizon forecasting with
+mixed covariates (tabular + temporal):
+• Variable Selection Networks (VSN): Learns soft attention weights over all
+input features at each time step—automatically filtering irrelevant noise and
+providing built-in feature importance (XAI).
+• Static Covariate Encoders: Conditions temporal dynamics on static entity
+metadata (e.g., store size, region).
+• Hybrid Sequence Processing: Combines LSTM layers (for local step-by-step
+transitions) with Interpretable Multi-Head Attention (for long-term
+periodicities).
+• Quantile Output Heads: Directly predicts P10, P50, and P90 intervals.
+73
+
+=== Slide 79 ===
+Time-Series Foundation Models (Zero-Shot Forecasting)
+Can we pre-train a single universal model on billions of time points and forecast
+unseen series zero-shot (like LLMs)?
+• Tokenizing Continuous Values (Chronos):
+1. Scale each series by its mean absolute value: ˜xt = xt/mean(|x|).
+2. Quantize continuous values into B = 4,096 discrete bins (vocabulary tokens).
+3. Train an LLM backbone (e.g., T5) using standard Cross-Entropy next-token
+prediction!
+• Patch-Based Foundation Models (TimesFM, Moirai): Operate directly on
+continuous temporal patches across arbitrary frequencies (minutely, hourly,
+daily).
+• Impact: Strong zero-shot baselines out-of-the-box without task-specific
+training, easily fine-tuned on domain data.
+74
+
+=== Slide 80 ===
+Practical Engineering, Normalization
+& PyTorch
+
+=== Slide 81 ===
+Handling Non-Stationarity in Deep Nets: RevIN
+• The Distribution Shift Trap: If a series has an upward trend, test values
+(y ∈[500, 600]) exceed the range seen during training (y ∈[100, 300]). Global
+StandardScaler fails because test activations saturate or drift
+out-of-distribution.
+75
+
+=== Slide 82 ===
+Handling Non-Stationarity in Deep Nets: RevIN
+Reversible Instance Normalization (RevIN)
+Normalize every individual input window x(i) at the network entrance and
+restore its exact statistics at the exit:
+1. Instance Normalize Input: Compute mean µ(i)
+x and std σ(i)
+x
+over the lookback
+window L:
+˜x(i)
+t
+= γ
+(︄
+x(i)
+t
+−µ(i)
+x
+σ(i)
+x + ϵ
+)︄
++ β
+2. Forecast in Stationary Space: Network predicts normalized horizon ˜y(i)
+t+1:t+H.
+3. Denormalize Output: Map predictions back to the original scale:
+ˆy(i)
+t+h = σ(i)
+x
+(︄
+˜y(i)
+t+h −β
+γ
+)︄
++ µ(i)
+x
+76
+
+=== Slide 83 ===
+Decision Matrix: When to Use GBDT vs. Deep Learning?
+In real-world industry benchmarks (e.g., M5 Competition), Gradient Boosted Decision Trees
+(LightGBM, CatBoost) remain fierce competitors to Deep Learning:
+Criterion
+GBDT (LightGBM / CatBoost)
+Deep Learning (PatchTST / TFT /
+N-HiTS)
+Dataset Size
+Small to Medium (< 105 rows)
+Large Global Panels (106+ rows,
+many series)
+Exogenous / Tabular
+Exceptional
+(categoricals,
+prices, promos)
+Good (TFT), weaker in pure patch
+models
+Trend Extrapolation
+Poor (requires manual differ-
+encing)
+Strong (with RevIN or N-BEATS
+trend basis)
+Long Horizons (H > 100)
+Slow (needs recursive loop or H
+models)
+Native
+single-pass
+multi-
+horizon output
+Training & Tuning
+Very fast on CPU, minimal tuning
+Requires GPU, careful LR & win-
+dow tuning
+Best Practice: Always benchmark a strong LightGBM model with lag/rolling features
+before deploying complex neural architectures.
+77
+
+=== Slide 84 ===
+Worked Example: Asymmetric Quantile (Pinball) Loss
+To train a model predicting the q-th quantile ˆy(q), we minimize the Pinball Loss:
+Lq(y, ˆy) = max
+(︂
+q(y−ˆy), (q−1)(y−ˆy)
+)︂
+=
+⎧
+⎨
+⎩
+q(y −ˆy)
+if y ≥ˆy (under-prediction)
+(1 −q)(ˆy −y)
+if y < ˆy (over-prediction)
+Example: Predicting 90th Percentile Peak Demand (q = 0.90, Actual y = 100)
+• Case A – Under-prediction (ˆy = 80, error = 20 units):
+L0.90(100, 80) = 0.90 × (100 −80) = 18.0
+• Case B – Over-prediction (ˆy = 120, error = 20 units):
+L0.90(100, 120) = (1 −0.90) × (120 −100) = 0.10 × 20 = 2.0
+• Takeaway: For q = 0.90, running out of stock/capacity is penalized 9× more heavily
+than holding excess reserve! (For q = 0.50, Pinball Loss equals 0.5 · MAE).
+78
+
+=== Slide 85 ===
+Questions?

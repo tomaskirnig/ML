@@ -1,0 +1,1766 @@
+=== Slide 1 ===
+Machine Learning
+Text Processing with Neural Networks
+Jan Platoš
+November 3, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Text Processing with Neural
+Networks
+
+=== Slide 3 ===
+Language modeling
+Language modeling is a task of predicting what word comes next.
+books
+bottles
+minds
+notebooks
+the student opened their
+1
+
+=== Slide 4 ===
+Language modeling
+Language modeling is a task of predicting what word comes next.
+• Given a sequence of words
+x1, x2, . . . , xt, compute the
+probability distribution of
+the next word xt+1:
+P(xt+1 = wj|xt, . . . , x1)
+• Where wj is a word in the
+vocabulary
+V = {w1, . . . , w|V|}.
+2
+
+=== Slide 5 ===
+Language modeling
+Language modeling is a task of predicting what word comes next.
+• Given a sequence of words
+x1, x2, . . . , xt, compute the
+probability distribution of
+the next word xt+1:
+P(xt+1 = wj|xt, . . . , x1)
+• Where wj is a word in the
+vocabulary
+V = {w1, . . . , w|V|}.
+2
+
+=== Slide 6 ===
+Language modeling
+Language modeling is a task of predicting what word comes next.
+• Given a sequence of words
+x1, x2, . . . , xt, compute the
+probability distribution of
+the next word xt+1:
+P(xt+1 = wj|xt, . . . , x1)
+• Where wj is a word in the
+vocabulary
+V = {w1, . . . , w|V|}.
+2
+
+=== Slide 7 ===
+Text Processing with Neural Networks - Natural Language Processing
+• Natural Language Processing (NLP) is a research field at the intersection of
+• computer science
+• artificial intelligence
+• linguistics
+• Goal is to process and understand natural language in order to perform tasks
+that are useful, e.g.
+• Syntax checking
+• Language translation
+• Personal assistant (Siri, Google Assistant, Jarvis, Cortana, …)
+• Note: Fully understanding and representing the meaning of language is a
+difficult goal and is expected to be AI-complete.
+3
+
+=== Slide 8 ===
+Text Processing with Neural Networks - Natural Language Processing
+Discourse Processing
+Semantic interpretation
+Syntactic analysis
+Morphological analysis
+Phonetic/Phono-
+logical Analysis
+OCR/Tokenization
+speech
+text
+4
+
+=== Slide 9 ===
+Text Processing with Neural Networks - Natural Language Processing
+• Applications of NLP in real life
+• Spell checking, keyword search, synonym finding
+• Important data extraction from text (security codes, product prices, location,
+named entities, etc.)
+• Classification of content
+• Sentiment analysis
+• Topic extraction, topic evolution
+• Authorship identification, plagiarism detection
+• Machine translation
+• Dialog systems
+• Question answering systems
+5
+
+=== Slide 10 ===
+Text Processing with Neural Networks - Human Language Properties
+• A human language is a system designed to transfer
+meaning from speaker/writer to listener/reader.
+• A human language uses an encoding that is simple
+for a child to quickly learn and which changes over
+time.
+• A human language is mostly a
+discrete/symbolic/categorical signaling system.
+• Sounds
+• Gesture
+• Writing
+• Images
+• The symbols are invariant across different encodings.
+6
+
+=== Slide 11 ===
+Text Processing with Neural Networks - Deep Learning in NLP - History
+• Context-Dependent Pre-trained Deep Neural Networks for Large Vocabulary
+Speech Recognition, Dahl et al. 2012
+• A combined model of Hidden Markov Model, Deep Neural Networks and context
+dependency.
+• Optimization on the GPU.
+• Error reduction achieved is 32% with respect to traditional approaches.
+• ImageNet Classification with Deep Convolutional Neural Networks, Krizhevsky,
+Sutskever, & Hinton, 2012
+• A model consisting of Rectified Linear Units and Deep Convolutional Networks.
+• Optimization on the GPU.
+• Error reduction achieved is 37% with respect to traditional approaches.
+7
+
+=== Slide 12 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Motivation
+• NLP is HARD
+• Complexity in representing, learning and using
+linguistic/situational/contextual/word/visual knowledge.
+• Human languages are ambiguous:
+8
+
+=== Slide 13 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Motivation
+• NLP is HARD
+• Complexity in representing, learning and using
+linguistic/situational/contextual/word/visual knowledge.
+• Human languages are ambiguous:
+• I made her duck
+8
+
+=== Slide 14 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Motivation
+• NLP is HARD
+• Complexity in representing, learning and using
+linguistic/situational/contextual/word/visual knowledge.
+• Human languages are ambiguous:
+• I made her duck
+• I cooked waterfowl for her benefit (to eat)
+• I cooked waterfowl belonging to her
+• I created the (plaster?) duck she owns
+• I caused her to quickly lower her head or body
+• I waved my magic wand and turned her into undifferentiated waterfowl
+• Deep models are known to be able to learn complex models.
+• The amount of data is huge, as is the amount of computational power.
+8
+
+=== Slide 15 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Applications
+• Combination of Deep Learning with the goals and ideas of NLP.
+9
+
+=== Slide 16 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Applications
+• Combination of Deep Learning with the goals and ideas of NLP.
+• Word similarities is a task to compute similarity between words to discover
+similarities without guiding (unsupervised learning).
+• Nearest words for FROG:
+1. frogs
+2. toad
+3. litoria (a kind of frog)
+4. leptodactylidae (the
+southern frogs family) …
+9
+
+=== Slide 17 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Applications
+• Combination of Deep Learning with the goals and ideas of NLP.
+• Word similarities is a task to compute similarity between words to discover
+similarities without guiding (unsupervised learning).
+• Morphology reconstruction and representation for improvement of word
+similarities.
+9
+
+=== Slide 18 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Applications
+• Combination of Deep Learning with the goals and ideas of NLP.
+• Word similarities is a task to compute similarity between words to discover
+similarities without guiding (unsupervised learning).
+• Morphology reconstruction and representation for improvement of word
+similarities.
+• Sentence structure parsing for precise grammatical structure identification.
+9
+
+=== Slide 19 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Applications
+• Combination of Deep Learning with the goals and ideas of NLP.
+• Word similarities is a task to compute similarity between words to discover
+similarities without guiding (unsupervised learning).
+• Morphology reconstruction and representation for improvement of word
+similarities.
+• Sentence structure parsing for precise grammatical structure identification.
+• Machine translation now lives in Google Translate, DeepL, CUBBITT.
+9
+
+=== Slide 20 ===
+Text Processing with Neural Networks - Deep Learning in NLP - Applications
+• Combination of Deep Learning with the goals and ideas of NLP.
+• Word similarities is a task to compute similarity between words to discover
+similarities without guiding (unsupervised learning).
+• Morphology reconstruction and representation for improvement of word
+similarities.
+• Sentence structure parsing for precise grammatical structure identification.
+• Machine translation now lives in Google Translate, DeepL, CUBBITT.
+• Question Answering systems live in Google Assistant, Siri, etc.
+9
+
+=== Slide 21 ===
+Text Processing with Neural Networks - n-Gram Language model
+• An n-gram is a chunk of n consecutive words:
+• unigrams: ”the”, ”students”, ”opened”, ”their”
+• bigrams: ”the students”, ”students opened”, ”opened their”
+• trigrams: ”the students opened”, ”students opened their”
+• 4-grams: ”the students opened their”
+• The idea is to collect statistics about how frequent different n-grams are, and
+use them to predict the next word.
+• We assume that a word xt+1 depends only on the preceding (n −1) words.
+P(xt+1 = wj|xt, . . . , xt−n+2) = P(xt+1, xt, . . . , xt−n+2)
+P(xt, . . . , xt−n+2)
+• The values may be computed from the corpora.
+10
+
+=== Slide 22 ===
+Text Processing with Neural Networks - n-Gram Language model
+The n-Gram language model may be used to generate text.
+today the …
+11
+
+=== Slide 23 ===
+Text Processing with Neural Networks - n-Gram Language model
+The n-Gram language model may be used to generate text.
+today the price …
+11
+
+=== Slide 24 ===
+Text Processing with Neural Networks - n-Gram Language model
+The n-Gram language model may be used to generate text.
+today the price …
+11
+
+=== Slide 25 ===
+Text Processing with Neural Networks - n-Gram Language model
+The n-Gram language model may be used to generate text.
+today the price of …
+11
+
+=== Slide 26 ===
+Text Processing with Neural Networks - n-Gram Language model
+The n-Gram language model may be used to generate text.
+today the price of …
+11
+
+=== Slide 27 ===
+Text Processing with Neural Networks - n-Gram Language model
+The n-Gram language model may be used to generate text.
+today the price of gold …
+11
+
+=== Slide 28 ===
+Text Processing with Neural Networks - n-Gram Language model
+The n-Gram language model may be used to generate text.
+today the price of gold per ton , while production of shoe lasts and shoe industry
+, the bank intervened just after it considered and rejected an imf demand to
+rebuild depleted european stocks , sept 30 end primary 76 cts a share
+11
+
+=== Slide 29 ===
+Text Processing with Neural Networks - n-Gram Language model
+The n-Gram language model may be used to generate text.
+today the price of gold per ton , while production of shoe lasts and shoe industry
+, the bank intervened just after it considered and rejected an imf demand to
+rebuild depleted european stocks , sept 30 end primary 76 cts a share
+• The result is incoherent. More than two words need to be taken into account!
+• Increasing n leads to the sparsity problem and increases the model size.
+• Sparsity problem – the sequence never appears in the data.
+11
+
+=== Slide 30 ===
+Text Processing with Neural Networks - Neural Language Model
+• The task:
+• Input: sequence of tokens x1, . . . , xt
+• Output: probability of the next token P(xt+1 = wj|xt, . . . , x1)
+• A window approach may work similarly to n-grams.
+1. Input is one-hot vectors.
+2. Compute a token embedding for each token and concatenate as input.
+3. Define a hidden layer.
+4. Set the output as a softmax function over the hidden layer.
+• This solves the sparsity problem and reduces the size of the model to linear.
+• Some problems remain:
+• The fixed window limits precision and is never large enough.
+• The weights are not shared between words in a window.
+12
+
+=== Slide 31 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+
+=== Slide 32 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+
+=== Slide 33 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+
+=== Slide 34 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+c
+
+=== Slide 35 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+c
+c
+0
+0
+1
+0
+0
+1
+0
+0
+0
+0
+a
+
+=== Slide 36 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+c
+c
+0
+0
+1
+0
+0
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+0
+1
+0
+d
+
+=== Slide 37 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+c
+c
+0
+0
+1
+0
+0
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+0
+1
+0
+d
+d
+0
+0
+0
+1
+0
+1
+0
+0
+0
+0
+a
+
+=== Slide 38 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+c
+c
+0
+0
+1
+0
+0
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+0
+1
+0
+d
+d
+0
+0
+0
+1
+0
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+
+=== Slide 39 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+c
+c
+0
+0
+1
+0
+0
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+0
+1
+0
+d
+d
+0
+0
+0
+1
+0
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+
+=== Slide 40 ===
+Neural Language Model
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+c
+c
+0
+0
+1
+0
+0
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+0
+0
+1
+0
+d
+d
+0
+0
+0
+1
+0
+1
+0
+0
+0
+0
+a
+a
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+b
+b
+0
+1
+0
+0
+0
+0
+0
+0
+0
+1
+r
+r
+0
+0
+0
+0
+1
+1
+0
+0
+0
+0
+a
+13
+
+=== Slide 41 ===
+Neural Language Model
+a
+b
+1
+2
+c
+1
+4
+d
+1
+4
+b
+r
+1
+1
+c
+a
+1
+1
+d
+a
+1
+1
+r
+a
+1
+1
+
+=== Slide 42 ===
+Neural Language Model
+a
+b
+1
+2
+c
+1
+4
+d
+1
+4
+b
+r
+1
+1
+c
+a
+1
+1
+d
+a
+1
+1
+r
+a
+1
+1
+d
+1
+1
+b
+1
+1
+c
+1
+1
+14
+
+=== Slide 43 ===
+Neural Network Model
+• As seen in the example, even simple text needs context information.
+• A simple dense network is not able to deal with text in a
+token-by-token manner.
+• A network with memory may deal with context information well.
+• LSTM layers are used frequently with text data.
+• Characters or words may be used to model the text.
+• Many neurons/layers are needed to create a large enough capacity for
+text modeling.
+• Training a good model takes much time.
+15
+
+=== Slide 44 ===
+Recurrent Neural Network (RNN) - Char. Examples
+RNN as a political speech writer (input phrase “Jobs”)1
+Good afternoon. God bless you.
+The United States will step up to the cost of a new
+challenges of the American people that will share the
+fact that we created the problem. They were attacked
+and so that they have to say that all the task of the final
+days of war that I will not be able to get this done. The
+promise of the men and women who were still going to
+take out the fact that the American people have fought to
+make sure that they have to be able to protect our part. ...
+1https://medium.com/@samim/obama-rnn-machine-generated-political-speeches-c8abd18a2ea0
+16
+
+=== Slide 45 ===
+Recurrent Neural Network (RNN) - Char. Examples
+LSTM as a novelist2
+”The Malfoys!” said Hermione.
+Harry was watching him. He looked like Madame Maxime.
+When she strode up the wrong staircase to visit himself.
+”I’m afraid I’ve definitely been suspended from power, no
+chance - indeed?” said Snape. He put his head back
+behind them and read groups as they crossed a corner
+and fluttered down onto their ink lamp, and picked up
+his spoon. The doorbell rang. It was a lot cleaner down
+in London...
+2https://medium.com/deep-writing/harry-potter-written-by-artificial-intelligence-8a9431803da6
+17
+
+=== Slide 46 ===
+Language models - usability
+• Language modeling is a sub-component of other NLP systems:
+• Speech Recognition
+• An LM generates a transcription according to the audio.
+• Machine translation
+• An LM generates a translation according to the original text.
+• Summarization
+• An LM generates a summary conditioned on the original text.
+18
+
+=== Slide 47 ===
+Word meaning representation
+• The meaning means:
+• the idea that is represented by a word, phrase, etc.
+• the idea that a person wants to express by using words, signs, etc.
+• the idea that is expressed in a work of writing, art, etc.
+• WordNet is a great resource of meaning:
+• A complex network of words made by humans.
+• A list of synonyms, hypernyms (generalizations), antonyms, etc.
+• A word category with a dictionary-like description of meaning.
+• New meanings are missing from the database.
+• Some meanings and synonyms are valid only in certain contexts.
+19
+
+=== Slide 48 ===
+Representation of the meaning of a word
+• The standard representation is called a one-hot vector.
+motel
+=
+[00000000100]
+hotel
+=
+[00000100000]
+• Vector dimension = number of words in the corpus.
+• Vectors are orthogonal: motel · hotel = 0.
+• Similarity cannot be defined on a one-hot vector representation.
+• WordNet may be used to extract synonyms for each word to use as a
+similarity function, but this is too complicated an approach.
+20
+
+=== Slide 49 ===
+Representation of the meaning of a word
+A word’s meaning is given by the words that frequently appear close-by
+21
+
+=== Slide 50 ===
+Representation of the meaning of a word
+A word’s meaning is given by the words that frequently appear close-by
+Example:
+…reasonable and to prevent the network trips from swamping out the execution…
+…distance between nodes; network traffic or bandwidth constraints; …
+…beyond your control (i.e. network outage, hardware failure) or the latency …
+…experience was a temporarily-high network load which caused a timeout…
+…is removed (i.e. temporary network disconnection resolved) then …
+…see their involvement with the network and its digital properties expand …
+…but cant get mobile network connection to work. Basically …
+21
+
+=== Slide 51 ===
+Representation of the meaning of a word - Word2Vec
+Word2Vec is a framework for learning word vectors.
+• We have a large corpus of text.
+• Every word in a fixed vocabulary is represented by a vector.
+• Go through each position t in the text, which has a center word c and context
+words o.
+• Use the similarity of the word vectors for c and o to calculate the probability
+of o given c.
+• Keep adjusting the word vectors to maximize the probability.
+22
+
+=== Slide 52 ===
+Representation of the meaning of a word - Word2Vec
+Word2Vec principle.
+…
+problems
+turning
+into
+banking
+crisis
+as
+was
+…
+23
+
+=== Slide 53 ===
+Representation of the meaning of a word - Word2Vec
+Word2Vec principle.
+…
+problems
+turning
+into
+banking
+crisis
+as
+was
+…
+into
+P(wt−1|wt)
+P(wt+1|wt)
+P(wt−2|wt)
+P(wt+2|wt)
+23
+
+=== Slide 54 ===
+Representation of the meaning of a word - Word2Vec
+Word2Vec principle.
+…
+problems
+turning
+into
+banking
+crisis
+as
+was
+…
+banking
+P(wt−1|wt)
+P(wt+1|wt)
+P(wt−2|wt)
+P(wt+2|wt)
+23
+
+=== Slide 55 ===
+Representation of the meaning of a word - Word2Vec
+Word2Vec principle.
+…
+problems
+turning
+into
+banking
+crisis
+as
+was
+…
+crisis
+P(wt−1|wt)
+P(wt+1|wt)
+P(wt−2|wt)
+P(wt+2|wt)
+23
+
+=== Slide 56 ===
+Representation of the meaning of a word - Word2Vec Variants
+Skip-Gram (SG) where the context
+predicts words given the center word,
+independently of position.
+Continuous Bag of Words (CBOW) where
+the center word is predicted from
+context words.
+W(t-2)
+W(t-1)
+W(t+1)
+W(t+2)
+W(t)
+Output
+Projection
+Input
+0
+...
+1
+...
+0
+"
+#
+One-hot encoded
+W(t-2)
+W(t-1)
+W(t+1)
+W(t+2)
+W(t)
+Input
+Projection
+Output
+0
+...
+1
+...
+0
+"
+#
+One-hot encoded
+24
+
+=== Slide 57 ===
+Representation of the meaning of a word - GloVe
+GloVe: Global Vectors for Word Representation
+• Combines both Skip-gram and CBOW methods.
+• Fast training, scalable to huge corpora but works even on small ones.
+25
+
+=== Slide 58 ===
+Representation of the meaning of a word - GloVe: Examples
+Most similar words in the GloVe6B corpus3 using Euclidean distance
+man
+woman
+queen
+university
+learning
+2.60
+woman
+2.43
+girl
+3.01
+princess
+3.23
+college
+2.65
+teaching
+2.81
+another
+2.60
+man
+3.16
+lady
+3.29
+harvard
+2.93
+practical
+2.81
+boy
+2.79
+mother
+3.30
+elizabeth
+3.42
+graduate
+2.93
+experience
+2.97
+one
+2.88
+boy
+3.39
+prince
+3.51
+institute
+3.10
+knowledge
+3.02
+old
+3.08
+her
+3.44
+coronation
+3.54
+yale
+3.10
+lessons
+3.04
+turned
+3.14
+she
+3.48
+king
+3.58
+professor
+3.14
+skills
+3.07
+whose
+3.17
+herself
+3.57
+consort
+3.72
+faculty
+3.15
+instruction
+3.15
+himself
+3.38
+victim
+3.62
+victoria
+3.74
+school
+3.16
+classes
+3.15
+who
+3.38
+child
+3.67
+crown
+3.83
+graduated
+3.17
+learn
+3.24
+friend
+3.45
+husband
+3.69
+bride
+3.86
+academy
+3.18
+studying
+3.24
+him
+3.47
+old
+3.73
+majesty
+3.90
+princeton
+3.19
+teach
+3https://nlp.stanford.edu/projects/glove/
+26
+
+=== Slide 59 ===
+Representation of the meaning of a word - GloVe: Examples
+4
+2
+0
+2
+4
+4
+2
+0
+2
+4
+professor
+student
+rector
+dean
+researcher
+research
+administrator
+university
+students
+teaching
+ministry
+government
+president
+founds
+leader
+accountant
+26
+
+=== Slide 60 ===
+Representation of the meaning of a word
+Word2Vec as well as GloVe generate context-independent representations.
+27
+
+=== Slide 61 ===
+Representation of the meaning of a word
+Word2Vec as well as GloVe generate context-independent representations.
+Context-dependent embeddings may be generated using ELMo and other
+approaches.
+27
+
+=== Slide 62 ===
+Text Processing with Neural Networks - Neural Machine Translation
+• Machine Translation is the task of translating a sequence X from a source
+language into a sequence Y in a target language.
+• Historically (since 1950) rule-based models with bilingual dictionaries
+(mostly Russian to English).
+• Since 1990 a probabilistic model extracted from data was used.
+• Searching for the best sentence in English given the sequence in French:
+argmaxyP (y|x)
+• Bayes’ rule breaks this into two components that are learned separately:
+= argmaxyP (x|y) P(y)
+• P(y) is a language model, P (x|y) is a translation model.
+• P(y) is learned from monolingual data of good English text.
+• P (x|y) is learned from a parallel corpus.
+28
+
+=== Slide 63 ===
+Text Processing with Neural Networks - Neural Machine Translation
+• Neural Machine Translation (NMT) is a way to do Machine Translation with a
+single neural network.
+• The architecture is called sequence-to-sequence (seq2seq) and it involves
+two RNNs.
+s1
+s2
+s3
+s4
+t1
+t2
+t3
+t4
+t5
+t6
+t7
+r1
+r2
+r3
+r4
+r5
+r6
+r7
+argmax
+argmax
+argmax
+argmax
+argmax
+argmax
+argmax
+29
+
+=== Slide 64 ===
+Text Processing with Neural Networks - Neural Machine Translation
+• Advantages
+• Better performance, more fluent, better context, better phrase similarities.
+• It is a single neural network optimized together at once.
+• Requires much less human engineering effort (no feature selection, the process
+is the same for all language pairs).
+• Disadvantages
+• Less interpretable (impossible to debug the learning).
+• Difficult to control (no rules, guidance, etc.).
+• Advancements
+• 2014 – first paper about NMT and seq2seq published.
+• 2016 – Google Translate switched to NMT.
+30
+
+=== Slide 65 ===
+Text Processing with Neural Networks - Neural Machine Translation - Attention
+mechanism
+• Attention
+• Idea: on each step of the decoder, focus on a particular part of the source
+sequence.
+• The attention information is used for output generation directly.
+• Attention highlights the more important parts of the source.
+• Improves long-term memory usability.
+• Applicable to architectures other than seq2seq.
+• Usage:
+• Summarization (long text to short text).
+• Code generation (natural language into a Python script).
+31
+
+=== Slide 66 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+• Get To The Point: Summarization with Pointer-Generator Networks, A. See
+(Stanford), P.J. Liu (Google), Ch. D. Manning (Stanford), 2016.
+• Combination of:
+• Seq2seq attention model – the encoder (bidirectional LSTM) and decoder
+(unidirectional LSTM) cooperate with an attention mechanism.
+• Pointer-generator network – a principle that can copy words directly from the
+source text for words that are not in the vocabulary (names, locations, etc).
+• Coverage mechanism that removes repetitions in the generated abstract.
+• Training data – CNN/Daily Mail dataset
+• News articles (781 tokens on average)
+• Multi-sentence summaries (56 tokens on average)
+• 287,226 training pairs
+• 13,368 validation pairs
+• 11,490 test pairs
+32
+
+=== Slide 67 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+...
+Attention 
+Distribution
+<START>
+Vocabulary 
+Distribution
+Context Vector
+Germany
+a
+zoo
+Partial Summary
+"beat"
+Germany  emerge  victorious     in           2-0          win       against  Argentina    on       Saturday    ...
+Encoder 
+Hidden
+States
+ Decoder
+Hidden States
+Source Text
+33
+
+=== Slide 68 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+Source Text
+Germany  emerge  victorious     in           2-0          win       against  Argentina    on       Saturday    ...
+...
+<START>
+Vocabulary Distribution
+Context Vector
+Germany
+a
+zoo
+beat
+a
+zoo
+Partial Summary
+Final Distribution
+"Argentina"
+"2-0"
+Attention 
+Distribution
+Encoder 
+Hidden
+States
+Decoder Hidden States
+33
+
+=== Slide 69 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+• 256-dimensional hidden states
+• 128-dimensional word embedding
+• 21,499,600 parameters to optimize
+• Tesla K40m GPU, batch size 16.
+• 230,000 training iterations
+• Training time was 3 days and 4
+hours.
+34
+
+=== Slide 70 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+• 256-dimensional hidden states
+• 128-dimensional word embedding
+• 21,499,600 parameters to optimize
+• Tesla K40m GPU, batch size 16.
+• 230,000 training iterations
+• Training time was 3 days and 4
+hours.
+Article: andy murray (…) is into
+the semi-finals of the miami
+open , but not before getting a
+scare from 21 year-old austrian
+dominic thiem, who pushed him
+to 4-4 in the second set before
+going down 3-6 6-4, 6-1 in an
+hour and three quarters. (...)
+Summary: andy murray defeated
+dominic thiem 3-6 6-4, 6-1 in an
+hour and three quarters.
+34
+
+=== Slide 71 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+• 256-dimensional hidden states
+• 128-dimensional word embedding
+• 21,499,600 parameters to optimize
+• Tesla K40m GPU, batch size 16.
+• 230,000 training iterations
+• Training time was 3 days and 4
+hours.
+Article:
+(...)
+wayne
+rooney
+smashes home during manch-
+ester united ’s 3-1 win over aston
+villa on saturday. (...)
+Summary:
+manchester united
+beat aston villa 3-1 at old traf-
+ford on saturday..
+34
+
+=== Slide 72 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+• A work of Moseli Mots’oehli, University of Pretoria, and the author.
+• Simplification of the model of See et al.
+• Encoder-Decoder Bidirectional LSTM architecture with Word2Vec for word
+embedding on the source and one-hot encoding on the target, plus the
+Attention principle.
+35
+
+=== Slide 73 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+36
+
+=== Slide 74 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+Article: usain bolt rounded off the world championships sunday by claim-
+ing his third gold in moscow as he anchored jamaica to victory in the mens
+100 m relay. …the british quartet, who were initially fourth, were promoted
+to the bronze which eluded their mens team. fraser pryce, like bolt aged ,
+became the first woman to achieve three golds in the and the relay.
+Golden Summary: usain bolt wins third gold of world championship. an-
+chors jamaica to 100m relay victory. eighth gold at the championships for
+bolt. jamaica double up in womens 100m relay.
+Summary: usain usain bolt wins third gold world championship anchors
+anchors jamaica x x relay victory victory eighth gold at bolt.
+37
+
+=== Slide 75 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+Article: it is official american president barack obama wants lawmakers to
+weigh in on whether to use military force in syria obama sent a letter to the
+heads of the house and senate on saturday night hours after announcing that
+he believes military action against syrian targets is the right step to take over
+the alleged use of chemical weapons the proposed legislation from obama asks
+congress to approve the use of military force ”to deter disrupt prevent and de-
+grade the potential for future uses of chemical weapons or other weapons of
+mass destruction …
+Golden Summary: syrian official obama climbed to the top of the tree ”does
+not know how to get down” obama sends a letter to the heads of the house
+and senate obama to seek congressional approval on military action against
+syria aim is to determine whether
+Summary: a syrian official official climbed climbed the top the the tree does
+37
+
+=== Slide 76 ===
+Text Processing with Neural Networks - Neural Machine Translation - Summariza-
+tion
+Article: with the sweltering summer bidding adieu and pleasant autumn tem-
+peratures setting in nows the time to explore new delhi travelers to the indian
+capital may hesitate to try the citys famed street foods fearing the notorious
+”delhi belly ” but skip the street food scene and you miss an essential part
+of the delhi experience here are seven street delicacies among delhis endless
+choices including a mix of vegetarian non veg and dessert …
+Golden Summary: if you have not tried these street foods you have not been
+to delhi the most iconic chaat are aloo tikki dahi bhalla and papri chaat the
+best kulfi ice cream is topped with rose milk faluda
+Summary: new if you you have not not foods you have have have not been
+delhi to the most most is
+37
+
+=== Slide 77 ===
+References i
+1. CS224n: Natural Language Processing with Deep Learning, Stanford class,
+http://web.stanford.edu/class/cs224n/index.html
+2. Get To The Point: Summarization with Pointer-Generator Networks, Abigail
+See, Peter J. Liu, Christopher D. Manning, 2016,
+https://nlp.stanford.edu/pubs/see2017get.pdf
+3. Bidirectiona-LSTM-for-text-summarization-, Moseli Motsoehli,
+https://github.com/DeepsMoseli/
+Bidirectiona-LSTM-for-text-summarization-
+38
+
+=== Slide 78 ===
+References ii
+4. Better Word Representations with Recursive Neural Networks for Morphology,
+Minh-Thang Luong, Richard Socher, and Christopher D. Manning, 2013,
+https://nlp.stanford.edu/~lmthang/data/papers/conll13_
+morpho.pdf
+5. Speech and Language Processing (3rd ed. draft), Dan Jurafsky and James H.
+Martin, https://web.stanford.edu/~jurafsky/slp3/
+39
+
+=== Slide 79 ===
+Questions?

@@ -1,0 +1,931 @@
+=== Slide 1 ===
+Machine Learning
+DNN Basics & Gradient Descent
+Jan Platoš
+November 3, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+DNN Basics & Gradient Descent
+
+=== Slide 3 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks
+Human nervous system
+• The system is composed of
+cells, called neurons.
+• The neurons are connected
+to other neurons using
+synapses.
+• The strength of the
+synapses is affected by
+learning (external stimuli).
+Artificial Neural Networks
+• The system is composed of nodes, called
+neurons.
+• The neurons are units of computation that:
+• Receive the inputs from other neurons.
+• Processes these inputs (computes).
+• Set its output.
+• The computation process is affected by the
+input weights and activation function.
+• The weights are analogous to the strength of
+the synapse.
+• The weights are affected by the learning
+process.
+1
+
+=== Slide 4 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks
+• The neural network’s ability to learn is based on the architecture of the
+network.
+• Single-layer neural network.
+• Multi-layer neural network.
+• Recurrent neural networks.
+• Kohonen Maps (Self Organized Maps).
+• Convolution networks.
+• Deep neural networks.
+• …
+• The learning is done by presenting the test instances to the network and
+correcting the output according to the expected output by weight adjusting.
+2
+
+=== Slide 5 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Single-layer Neural
+Network
+• The basic architecture of a neural
+network with two layers.
+• The input layer has one node for each
+input attribute.
+• The input node only transmits the
+input value to the output node.
+• The connections between input and
+output nodes are weighted.
+• The output layer consists of one output
+neuron.
+• The output neuron computes the
+output value.
+• The labels are from the set {−1, +1}.
+INPUT NODES
+X 2
+Xi
+1
+INPUT NODES
+OUTPUT NODE
+w1
+Xi
+3
+Xi
+OUTPUT NODE
+Zi
+w2
+w3
+w4
+Xi
+4
+Xi
+5
+w5
+Figure 1: The Perceptron
+3
+
+=== Slide 6 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Single-layer Neural
+Network
+• The function learned by the perceptron is referred to as the activation
+function.
+• The function is usually a signed linear function (e.g. weighted sum).
+• W = {w1, . . . , wd} are the weights for the connections of d different inputs to
+the output neuron.
+• d is also the dimensionality of the data.
+• b is the bias associated with the activation function.
+• The output zi ∈{−1, +1} for the data record Xi = (x1
+i , . . . , xd
+i ) is computed as
+follows:
+zi = sign
+
+
+
+d
+X
+j=1
+wjxj
+i + b
+
+
+= sign
+
+W · Xi + b
+	
+4
+
+=== Slide 7 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Single-layer Neural
+Network
+zi = sign
+
+
+
+d
+X
+j=1
+wjxj
+i + b
+
+
+= sign
+
+W · Xi + b
+	
+• The difference between the prediction zi and the real class value yi is
+(yi −zi) ∈{−2, 0, 2}.
+• The result is 0 when the prediction and reality are the same.
+• The weight vector W and bias b need to be updated, based on the error
+(yi −zi).
+5
+
+=== Slide 8 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Single-layer Neural
+Network
+zi = sign
+
+
+
+d
+X
+j=1
+wjxj
+i + b
+
+
+= sign
+
+W · Xi + b
+	
+• The learning process is iterative.
+• The weight update rule for the i-th input point Xi in the t-th iteration is as
+follows:
+W
+t+1 = W
+t + η(yi −zi)Xi
+• η is the learning rate that regulates the learning speed of the network.
+• Each cycle through all input points in the learning phase is referred to as an
+epoch.
+6
+
+=== Slide 9 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Single-layer Neural
+Network
+W
+t+1 = W
+t + η(yi −zi)Xi
+• The incremental term (yi −zi)Xi is an approximation of the negative gradient
+of the least-squares prediction error (yi −zi)2 = (yi −sign(W · Xi −b))2.
+• The update is performed on a tuple-by-tuple basis, not globally over the
+whole dataset.
+• The perceptron may be considered a modified version of a gradient descent
+method that minimizes the squared prediction error.
+7
+
+=== Slide 10 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Single-layer Neural
+Network
+W
+t+1 = W
+t + η(yi −zi)Xi
+• The size of η affects the speed of convergence and the quality of the solution.
+• A higher value of η means faster convergence, but a suboptimal solution may
+be found.
+• Lower values of η result in higher-quality solutions with slow convergence.
+• In practice, η is decreased systematically with an increasing number of
+epochs.
+• Higher values at the beginning allow bigger jumps in weight space; lower
+values later allow precise setting of the weights.
+8
+
+=== Slide 11 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Multi-layer Neural
+Network
+• The perceptron, with only one
+computational neuron, produces only a
+linear model.
+• The multi-layer perceptron adds a
+hidden layer besides the input and
+output layer.
+• The hidden layer itself may consist of
+different topologies (e.g. several layers).
+INPUT LAYER
+Xi
+2
+Xi
+1
+HIDDEN LAYER
+Xi
+3
+i
+Zi
+OUTPUT LAYER
+Xi
+4
+Xi
+5
+Xi
+Figure 2: Multi-layer neural network
+9
+
+=== Slide 12 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Multi-layer Neural
+Network
+• The output of nodes in one layer feeds
+the inputs of the nodes in the next layer
+– this is called a feed-forward network.
+• The nodes in one layer are fully
+connected to the neurons in the
+previous layer.
+INPUT LAYER
+Xi
+2
+Xi
+1
+HIDDEN LAYER
+Xi
+3
+i
+Zi
+OUTPUT LAYER
+Xi
+4
+Xi
+5
+Xi
+Figure 3: Multi-layer neural network
+10
+
+=== Slide 13 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Multi-layer Neural
+Network
+• The topology of the multi-layer feed-forward network is not determined
+automatically.
+• The perceptron may be considered a single-layer feed-forward neural
+network.
+• The number of layers and the number of nodes in each layer have to be
+determined manually.
+• A standard multi-layer network uses only one hidden layer, i.e. it is
+considered a two-layer feed-forward neural network.
+• The activation function is not limited to a linear signed weighted sum – other
+functions such as logistic, sigmoid or hyperbolic tangent are allowed.
+11
+
+=== Slide 14 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Multi-layer Neural
+Network
+Sigmoid/Logistic function
+σ(x) =
+1
+1+e−x
+TanH
+tanh(x) = (ex−e−x)
+(ex+e−x)
+ReLU (Rectified linear unit)
+f(x) =
+(
+0
+forx ≤0
+x
+forx ≥0
+Sinc
+f(x) =
+(
+1
+forx = 0
+sin(x)
+x
+forx̸ = 0
+Gaussian
+f(x) = ex2
+Softmax
+σ(z)j =
+ezj
+PK
+k=1 ezk
+12
+
+=== Slide 15 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Multi-layer Neural
+Network
+Learning algorithm
+• The learning phase is more complicated than that of the perceptron.
+• The biggest problem is getting the error in the hidden layer, because the
+direct class label is not defined at this level.
+• Some kind of feedback is required from the nodes in the forward layer to the
+nodes in earlier layers about the expected outputs and corresponding errors.
+• This principle is realized in the back-propagation algorithm.
+13
+
+=== Slide 16 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Multi-layer Neural
+Network
+Back-propagation algorithm
+• Forward phase:
+• The input is fed into input neurons.
+• The computed values propagate using current weights to the next layers.
+• The final predicted output is compared with the class and the error is
+determined.
+• Backward phase:
+• The main goal is to learn weights in the backward direction by propagating the
+error estimation from later layers to earlier layers.
+• The estimation in the hidden layer is computed as a function of the error
+estimate and weights in the layers ahead.
+• The error is estimated again using the gradient method.
+• The process is complicated by the use of non-linear functions in the inner
+nodes.
+14
+
+=== Slide 17 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Back-propagation
+alg.
+• Let’s take an example multi-layer neural network with a single output neuron.
+• In each iteration, take the i-th input vector.
+• Pass it through the network using the forward pass.
+• Compare the i-th output oi to the expected value yi.
+• Compute the error and update the weights using the learning rate η.
+• The goal is to optimize the weights wi to minimize the error function of the
+differences between yi and oi.
+15
+
+=== Slide 18 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Back-propagation
+alg.
+• The error function E over the whole dataset of size n may be defined as
+follows:
+E = 1
+2
+n
+X
+i=0
+(yi −oi)2
+• The weights of the neurons must be adapted according to the error produced
+by the neuron’s weight.
+wi+1 = wi −η ∂E
+∂wi
++ µwi
+16
+
+=== Slide 19 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Back-propagation
+alg.
+• The partial derivative may be computed using the so-called chain rule.
+∂E
+∂wi
+= ∂E
+∂y · ∂y
+∂z · ∂z
+∂wi
+• where
+y =
+1
+1 + e−λz
+z =
+m
+X
+i=0
+wixi
+• therefore
+∂z
+∂wi
+= xi
+∂y
+∂z = y · (1 −y)λ
+17
+
+=== Slide 20 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Back-propagation
+alg.
+• The first partial derivative
+computation differs for neurons in
+the output vs. hidden layer.
+• The solution for the output layer
+and the i-th output is as follows:
+∂E
+∂y = (yi −oi)
+y
+n
+wi
+i
+1
+z
+w1
+wn
+18
+
+=== Slide 21 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Back-propagation
+alg.
+• The solution for the hidden layer
+and the i-th output is as follows:
+∂E
+∂y =
+m
+X
+j=0
+∂E
+∂zj · ∂zj
+∂y =
+m
+X
+j=0
+∂E
+∂zj · wj
+wj
+y
+yk
+wi
+yi
+y1
+Z
+w1
+wn
+zm
+zi
+z1
+wm
+w1
+y1
+yi
+ym
+19
+
+=== Slide 22 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks
+• Neural networks have the ability not only to capture decision boundaries of
+arbitrary shapes, but also non-contiguous class distributions with different
+decision boundaries in different regions.
+• With an increasing number of nodes and layers, virtually any function may be
+approximated.
+• Neural networks are universal function approximators.
+20
+
+=== Slide 23 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks
+• This generality brings several challenges that have to be dealt with:
+• The design of the topology presents many trade-off challenges for the analyst.
+• A higher number of nodes and layers provides greater generality but also a
+greater risk of over-fitting.
+• There is very little guidance provided from the data.
+• The neural network has poor interpretability associated with the classification
+process.
+• The learning process is very slow and sensitive to noise.
+• Larger networks have a very slow learning process.
+21
+
+=== Slide 24 ===
+DNN Basics & Gradient Descent - Artificial Neural Networks - Learning algorithm
+Other learning algorithms:
+• Gradient descent
+• Stochastic Gradient Descent
+• Momentum
+• Averaging
+• AdaGrad
+• RMSProp
+• Adam
+• Newton’s method
+• Conjugate gradient
+• Quasi-Newton method
+• Levenberg-Marquardt algorithm
+22
+
+=== Slide 25 ===
+DNN Basics & Gradient Descent - Training & Optimizing Neural Networks
+• Topology
+• Number of layers.
+• Number of neurons in each layer.
+• Type of layers.
+• Number of parameters to be optimized.
+• Batch size.
+• Regularization – L1, L2.
+• Dropout.
+• Batch Normalization.
+• Underfitting / Overfitting.
+23
+
+=== Slide 26 ===
+Batch Size
+(Stochastic) Gradient Descent is the process of getting the internal parameters of
+the model (neural network) to fit the data using the calculation of an
+error gradient, or slope of error – “descent” refers to moving down
+along that slope towards some minimum level of error.
+Batch is a set of samples/rows of the data that are processed before the
+internal state (weights) is updated.
+Batch size is the number of samples/rows in a batch. It heavily affects the
+efficiency of the algorithm and creates variants: Batch Gradient
+Descent, Stochastic Gradient Descent, Minibatch Gradient Descent.
+24
+
+=== Slide 27 ===
+Regularization L1 and L2
+Regularization modifies the target cost function with penalties to improve the
+“shape” of the parameters.
+L1 regularization also known as Lasso regularization (Least Absolute Shrinkage
+and Selection Operator). Adds an “absolute value of magnitude”
+penalty.
+n
+X
+i=1
+
+yi −
+p
+X
+j=1
+xijβj
+
+
+2
++ λ
+p
+X
+j=1
+βj
+
+L2 regularization also known as Ridge regularization. Adds a “squared
+magnitude” penalty.
+n
+X
+i=1
+
+yi −
+p
+X
+j=1
+xijβj
+
+
+2
++ λ
+p
+X
+j=1
+β2
+j
+25
+
+=== Slide 28 ===
+Dropout
+Dropout is an approach to regularization in neural networks which helps
+reduce interdependent learning among neurons.
+Training Phase for each hidden layer, for each training sample, for each iteration,
+ignore (zero out) a random fraction p of nodes (and corresponding
+activations).
+Testing Phase use all activations, but reduce them by a factor p (to account for
+the missing activations during training).
+26
+
+=== Slide 29 ===
+Batch Normalization
+• The output distribution of each activation function shifts during training –
+this is called Internal Covariate Shift.
+• The natural solution is to normalize the outputs – called standardization
+(transform to a standard Gaussian distribution).
+x′ =
+x −x
+√
+σ2 + ϵ
+• Batch Normalization is the normalization of the layer output for each batch.
+27
+
+=== Slide 30 ===
+Overfitting/Underfitting
+The bias error is an error from erroneous assumptions in the learning algorithm.
+High bias can cause an algorithm to miss the relevant relations
+between features and target outputs (underfitting).
+The variance is an error from sensitivity to small fluctuations in the training set.
+High variance can cause an algorithm to model the random noise in
+the training data, rather than the intended outputs (overfitting).
+Underfitting is the inability of the model to learn the properties of a training
+dataset.
+Overfitting occurs when a model is too specialized to the training dataset and is
+unable to generalize to unseen data.
+28
+
+=== Slide 31 ===
+Overfitting/Underfitting
+29
+
+=== Slide 32 ===
+Overfitting/Underfitting - Underfitting avoidance
+• Decrease Regularization
+• Regularization usually decreases variance.
+• Reducing regularization allows more complexity and variance in the model.
+• Extend training time
+• Training leads to acquiring knowledge from data.
+• Early stopping does not allow enough learning.
+• Feature Selection
+• Use more complex features.
+• Increase the complexity of the model (more neurons, layers, etc.).
+30
+
+=== Slide 33 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• Gradient Descent is an optimization algorithm used to minimize the cost
+function of a machine learning model.
+• It’s important in machine learning because the cost function measures the
+difference between the predicted output of the model and the actual output.
+• Gradient Descent is widely used to optimize models such as linear
+regression, logistic regression, and neural networks.
+• It is an important tool for achieving high accuracy in machine learning
+applications.
+31
+
+=== Slide 34 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• Initialize the model’s parameters with some random values.
+• Compute the cost function for the current parameters.
+• Compute the gradient of the cost function with respect to each parameter.
+• Update each parameter by subtracting the product of the gradient and the
+learning rate.
+• Repeat until the cost function reaches a minimum.
+32
+
+=== Slide 35 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• Let the cost/loss function be y = x2.
+• The gradient of the function is then y′ = 2x.
+• Starting with x = 10, the gradient is then −20.
+• The new x depends on the learning rate η.
+• Repeat until the cost function reaches a minimum.
+33
+
+=== Slide 36 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• Let the cost/loss function be y = x4 −5x2 −3x.
+• The gradient of the function is then y′ = 4x3 −10x −3.
+34
+
+=== Slide 37 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• Let’s use a regression with the loss function defined as RMSE.
+L(y, ˆy) = 1
+n
+n
+X
+i=1
+(yi −ˆyi)2
+• The gradient is then defined as:
+∇L = ∂L
+∂w =
+ ∂L
+∂w1
+, ∂L
+∂w2
+, . . . , ∂L
+∂wm
+
+• Weights are updated using:
+w = w −η∇L
+35
+
+=== Slide 38 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• Computing the true gradient is usually difficult.
+• It may be easily approximated using the following formula:
+∂f
+∂ai
+= f(a1, a2, . . . , ai + ϵ, . . . , am) −f(a1, a2, . . . , ai, . . . , am)
+ϵ
+• This approximation is simple to implement but expensive to compute.
+• It is used for checking gradients.
+36
+
+=== Slide 39 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• Gradient Descent is computationally very expensive (consider 1M samples
+and 100k weights).
+• It leads to an almost perfect approximation of the loss function.
+• Stochastic gradient descent decreases the complexity by replacing the whole
+computation with only a single data point.
+w = w −η∇Li
+Li(yi, ˆyi) = 1
+n (yi −ˆyi)2
+• Does it actually work?
+37
+
+=== Slide 40 ===
+DNN Basics & Gradient Descent - Gradient Descent
+https://github.com/Kulbear/deep-learning-coursera/blob/master/Improving%20Deep%20Neural%20Networks%
+20Hyperparameter%20tuning%2C%20Regularization%20and%20Optimization/Optimization%20methods.ipynb
+38
+
+=== Slide 41 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• SGD may lead to really chaotic behaviour.
+• Increasing the number of samples used for gradient computation may
+improve the stability of the optimization.
+• The amount is called a batch, usually very small in comparison to the whole
+dataset.
+• Stochastic gradient descent randomly divides the observations into
+minibatches.
+• For each minibatch, the gradient is computed and the weight vector is moved.
+• Once all minibatches are used, the iteration, or epoch, is finished and the
+next one starts.
+39
+
+=== Slide 42 ===
+DNN Basics & Gradient Descent - Gradient Descent
+https://github.com/Kulbear/deep-learning-coursera/blob/master/Improving%20Deep%20Neural%20Networks%
+20Hyperparameter%20tuning%2C%20Regularization%20and%20Optimization/Optimization%20methods.ipynb
+40
+
+=== Slide 43 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• The nature of SGD, with or without mini-batches, is rather chaotic.
+• The information gained from previous steps and batches is forgotten.
+• Momentum introduces some memory into the computation by preserving
+past behaviour.
+• It may be understood as a kind of moving average on our intermediate
+computation.
+• More precisely, it is an exponentially weighted moving average.
+41
+
+=== Slide 44 ===
+DNN Basics & Gradient Descent - Gradient Descent
+https://towardsdatascience.com/stochastic-gradient-descent-with-momentum-a84097641a5d
+42
+
+=== Slide 45 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• The computation of the true value corresponds to the following formula:
+vt = βvt−i + (1 −β)xi, β ∈[0, 1]
+• SGD with momentum is then defined as:
+vt = βvt−1 + η∇L
+w = w −vt
+43
+
+=== Slide 46 ===
+DNN Basics & Gradient Descent - Gradient Descent
+https://towardsdatascience.com/stochastic-gradient-descent-with-momentum-a84097641a5d
+44
+
+=== Slide 47 ===
+DNN Basics & Gradient Descent - Gradient Descent
+• Gradient Descent is a powerful optimization algorithm widely used in
+machine learning for minimizing cost functions.
+• It’s important to understand the types of Gradient Descent, the learning rate,
+and the algorithm’s advantages and disadvantages.
+• Advantages: simplicity, effectiveness, scalability.
+• Disadvantages: risk of getting stuck in local minima, sensitivity to initial
+parameters, and the need for a large amount of data.
+45
+
+=== Slide 48 ===
+Why Adaptive Methods?
+• Standard gradient descent struggles with learning rate selection.
+• Some parameters require larger/smaller updates than others.
+• Adaptive methods adjust learning rates dynamically to speed up
+convergence.
+46
+
+=== Slide 49 ===
+Adagrad - Adaptive Gradient Algorithm
+• Adjusts the learning rate for each parameter based on past squared
+gradients.
+• Helps with sparse data, but the learning rate decreases over time.
+• Accumulates the sum of squared gradients:
+Gt =
+t
+X
+i=1
+∇L2
+i
+• Updates weights using:
+wt+1 = wt −
+η
+√Gt + ϵ∇Lt
+• Strength: handles sparse data well.
+• Weakness: learning rate decreases too much over time.
+47
+
+=== Slide 50 ===
+RMSprop - Root Mean Square Propagation
+• Improves Adagrad by introducing an exponentially decaying average.
+• Helps prevent vanishing learning rates.
+• Uses a moving average of squared gradients:
+Gt = βGt−1 + (1 −β)∇L2
+t
+• Updates weights using:
+wt+1 = wt −
+η
+√Gt + ϵ∇Lt
+• Strength: prevents the learning rate from shrinking too much.
+• Weakness: requires tuning of the β hyperparameter.
+48
+
+=== Slide 51 ===
+Adam - Adaptive Moment Estimation
+• Combines momentum and RMSprop.
+• Maintains moving averages of both first and second moments.
+• Default optimizer for many deep learning models.
+mt = β1mt−1 + (1 −β1)∇Lt
+vt = β2vt−1 + (1 −β2)∇L2
+t
+wt+1 = wt −
+η
+√vt + ϵmt
+49
+
+=== Slide 52 ===
+AdamW - Weight Decay Regularized Adam
+• Improves Adam by decoupling weight decay from gradient updates.
+• Helps prevent overfitting and improves generalization.
+• Used in many modern deep learning models.
+wt+1 = wt −η
+
+mt
+√vt + ϵ + λwt
+
+50
+
+=== Slide 53 ===
+Other Advanced Optimizers
+• AdaBelief: improves Adam by considering expected vs. actual gradient
+behavior.
+• RAdam: Rectified Adam stabilizes training in early phases.
+• Lookahead: uses a “slow” weight update to enhance stability.
+• Lion: a newer optimizer based on sign-based updates, used in
+state-of-the-art models.
+51
+
+=== Slide 54 ===
+Comparison of Optimization Methods
+Method
+Learning Rate Adapta-
+tion
+Advantages
+Disadvantages
+SGD
+Fixed
+Simple, fast
+Needs tuning
+Momentum
+Fixed
+Speeds up training
+Adds extra hyperparameter
+Adagrad
+Adaptive
+Works with sparse data
+Learning rate decreases too
+much
+RMSprop
+Adaptive
+Solves Adagrad’s issue
+Sensitive to parameters
+Adam
+Adaptive
+Combines best of both worlds
+More computation
+AdamW
+Adaptive
+Better generalization
+More tuning required
+RAdam
+Adaptive
+Stabilizes early training
+Not always better than Adam
+AdaBelief
+Adaptive
+Strong generalization
+More computation
+Lookahead
+Adaptive
+Improves convergence
+Needs extra steps
+Lion
+Adaptive
+Fast, efficient
+Newer, less tested
+52
+
+=== Slide 55 ===
+Summary
+• Adaptive methods adjust learning rates dynamically for better convergence.
+• AdamW improves over Adam by decoupling weight decay.
+• Other optimizers like AdaBelief, RAdam, Lookahead, and Lion offer further
+improvements.
+• Choosing the right optimizer depends on the problem and dataset.
+53
+
+=== Slide 56 ===
+DNN Basics & Gradient Descent - Gradient Descent
+1. https://realpython.com/gradient-descent-algorithm-python/
+2. https://towardsdatascience.com/
+how-do-we-train-neural-networks-edd985562b73
+3. https://www.tomasbeuzen.com/deep-learning-with-pytorch/
+chapters/chapter1_gradient-descent.html
+4. https://github.com/Kulbear/deep-learning-coursera/blob/
+master/Improving%20Deep%20Neural%20Networks%
+20Hyperparameter%20tuning%2C%20Regularization%20and%
+20Optimization/Optimization%20methods.ipynb
+54
+
+=== Slide 57 ===
+Questions?

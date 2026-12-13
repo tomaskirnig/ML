@@ -1,0 +1,924 @@
+=== Slide 1 ===
+Machine Learning
+Graph Neural Networks
+Jan Platoš
+November 16, 2026
+Department of Computer Science
+Faculty of Electrical Engineering and Computer Science
+VŠB - Technical University of Ostrava
+
+=== Slide 2 ===
+Graph Neural Networks
+
+=== Slide 3 ===
+Why Classical Networks Fail on
+Graphs
+
+=== Slide 4 ===
+From Euclidean Grids to Non-Euclidean Graphs
+So far, every architecture we studied assumed a rigid, regular data geometry:
+Euclidean Domains (Regular)
+• Vectors (DNN): Fixed feature order
+x ∈Rd.
+• 2D Grids (CNN): Every internal pixel
+has exactly 8 neighbors in a fixed
+spatial order (top-left, top, …).
+• 1D Sequences (RNN /
+Transformer): Strict linear
+ordering (t −1, t, t + 1).
+Non-Euclidean Domains (Graphs)
+• Arbitrary graph G = (V, E) with
+nodes V and edges E.
+• Variable node degree: One node
+has 2 neighbors, another has 500.
+• No spatial ordering: There is no
+“up”, “down”, or “left” in a graph!
+1
+
+=== Slide 5 ===
+Mathematical Representation of a Graph
+A graph G = (V, E) with N = |V| nodes is represented by two matrices:
+1
+2
+3
+4
+1. Node Feature Matrix X ∈RN×F: Each row
+xi ∈RF is the feature vector of node i.
+2. Adjacency Matrix A ∈{0, 1}N×N:
+Aij =
+⎧
+⎨
+⎩
+1
+if (i, j) ∈E
+0
+otherwise
+,
+A =
+⎛
+⎜
+⎜
+⎜
+⎝
+0
+1
+1
+0
+1
+0
+1
+0
+1
+1
+0
+1
+0
+0
+1
+0
+⎞
+⎟
+⎟
+⎟
+⎠
+2
+
+=== Slide 6 ===
+Why Can’t We Feed A and X Directly into an MLP?
+Suppose we flatten or concatenate [A ∥X] and feed it into a standard Dense (MLP)
+network. Two fatal problems occur:
+• 1. Fixed Input Dimension: An MLP trained on a graph with N = 10 nodes has a
+fixed weight matrix size and cannot even run on a graph with N = 12 nodes.
+• 2. Lack of Permutation Invariance: The numbering of nodes (1, 2, 3, 4) is
+completely arbitrary!
+• If we swap the labels of Node 1 and Node 4, the physical graph is 100% identical.
+• However, the adjacency matrix rows/columns permute (A′ = PAPT), and an MLP
+produces a completely different output!
+3
+
+=== Slide 7 ===
+Where Do Graphs Naturally Appear in Deep Learning?
+1. Chemistry & Drug Discovery
+• Nodes: Atoms (C, O, N, H).
+• Edges: Chemical bonds (single, double,
+aromatic).
+• Task: Predict molecular toxicity,
+solubility, or protein binding affinity
+(e.g., AlphaFold, antibiotic discovery).
+2. Traffic & Infrastructure Networks
+• Nodes: Road intersections / sensors.
+• Edges: Road segments with distances.
+• Task: Spatio-temporal forecasting of
+traffic speed and ETA.
+3. Recommender & Social Systems
+• Bipartite Graph: Users ↔Items.
+• Task: Link prediction (what will the
+user buy/watch next? PinSage at
+Pinterest).
+4. 3D Meshes & Physics Simulation
+• Nodes: 3D surface vertices (x, y, z).
+• Edges: Triangle mesh connectivity.
+• Task: Aerodynamic flow simulation,
+structural stress, or robotic trajectory
+planning over 3D surfaces.
+4
+
+=== Slide 8 ===
+Memory Bottleneck: Dense Adjacency vs. Sparse COO Format
+• The Sparsity Reality: Real-world graphs are extremely sparse. In a social
+network with N = 106 users, each user has ∼200 friends, not 106.
+• Dense Matrix A ∈{0, 1}N×N: Requires 1012 entries (∼4 TB of RAM in FP32),
+where 99.98% of values are zeros!
+• Solution – Coordinate Format (COO / edge_index): Store only existing
+edges as a 2 × |E| integer tensor of [source_nodes, target_nodes].
+Dense Adjacency A (4 × 4):
+A =
+⎛
+⎜
+⎜
+⎜
+⎝
+0
+1
+1
+0
+1
+0
+1
+0
+1
+1
+0
+1
+0
+0
+1
+0
+⎞
+⎟
+⎟
+⎟
+⎠
+Sparse COO edge_index (2 × 8):
+edge_index =
+(︄
+0
+0
+1
+1
+2
+2
+2
+3
+1
+2
+0
+2
+0
+1
+3
+2
+)︄
+Memory scales linearly with edges O(|E|) instead of
+O(N2). Used natively by PyTorch Geometric.
+5
+
+=== Slide 9 ===
+Mathematical Requirement: Permutation Invariance & Equivariance
+Let P ∈{0, 1}N×N be any permutation matrix (reordering the node indices 1 . . . N):
+• Permuting node indices transforms node features as X′ = PX and adjacency
+as A′ = PAPT.
+1. Permutation Invariance (For Graph-Level Tasks)
+A graph classification function f(X, A) must produce the exact same output regardless
+of how nodes are numbered:
+f(PX, PAPT) = f(X, A)
+2. Permutation Equivariance (For Node-Level GNN Layers)
+A GNN layer L(X, A) must permute its output rows in the exact same way as the input
+nodes were permuted:
+L(PX, PAPT) = P · L(X, A)
+Why GCN satisfies this: Since (PAPT)(PX)W = PA(PTP)XW = P(AXW) (using orthogonality PTP = I),
+message passing is naturally permutation equivariant!
+6
+
+=== Slide 10 ===
+Graph Convolutional Networks (GCN)
+
+=== Slide 11 ===
+Core Idea: Local Neighborhood Aggregation
+How do we generalize a 2D image convolution to an arbitrary graph?
+• In a CNN, a pixel’s new representation is a weighted sum of its local 3 × 3
+pixel neighborhood.
+• In a GNN, a node’s new representation h(l+1)
+v
+is computed by aggregating
+features from its direct graph neighbors N(v):
+“Tell me who your neighbors are, and I will tell you who you are.”
+• Step 1 (Aggregate): Collect feature vectors from all connected neighbors
+u ∈N(v) using a permutation-invariant function (SUM, MEAN, MAX).
+• Step 2 (Transform): Multiply by a shared learnable weight matrix W(l) and
+apply a non-linear activation σ (e.g., ReLU).
+7
+
+=== Slide 12 ===
+Deriving the GCN Layer Step-by-Step (Part 1)
+Let us build a Graph Convolutional layer mathematically from first principles:
+Attempt 1: Naive Neighborhood Sum (H(l+1) = σ(AH(l)W(l)))
+What does multiplying the adjacency matrix A by the feature matrix H actually do?
+(AH)i =
+N
+∑︂
+j=1
+Aijhj =
+∑︂
+j∈N(i)
+hj
+Multiplying by A simply sums the feature vectors of all neighbors of node i!
+Two Flaws in Attempt 1
+1. Forgetting Self-Features: Since Aii = 0, node i’s own features hi are completely
+ignored in the sum!
+2. Degree Explosion: A node with 1,000 neighbors will have a sum 1,000× larger than a
+node with 1 neighbor, causing exploding gradients.
+8
+
+=== Slide 13 ===
+Deriving the GCN Layer Step-by-Step (Part 2)
+We fix both flaws using two simple matrix modifications:
+• Fix 1 – Add Self-Loops: Add the identity matrix IN so every node is also its
+own neighbor:
+˜A = A + IN
+• Fix 2 – Symmetric Degree Normalization: Define the diagonal degree matrix
+˜Dii = ∑︁
+j ˜Aij = di + 1. Instead of dividing only by row degree (˜D−1˜A), we
+normalize symmetrically from both sides:
+ˆA = ˜D−1/2˜A˜D−1/2
+=⇒
+ˆAij =
+˜Aij
+√︁
+(di + 1)(dj + 1)
+The Kipf & Welling (2017) GCN Layer
+H(l+1) = σ
+(︂
+˜D−1/2˜A˜D−1/2H(l)W(l))︂
+9
+
+=== Slide 14 ===
+Worked Example: 1-Layer GCN Forward Pass
+Consider a 3-node chain graph: 1 — 2 — 3 with scalar features X = [10, 20, 30]T and weight W = [1].
+1. Adjacency with Self-Loops ˜A = A + I:
+˜A =
+⎛
+⎜
+⎝
+1
+1
+0
+1
+1
+1
+0
+1
+1
+⎞
+⎟
+⎠
+2. Degree Matrix ˜D and ˜D−1/2:
+˜D =
+⎛
+⎜
+⎝
+2
+0
+0
+0
+3
+0
+0
+0
+2
+⎞
+⎟
+⎠=⇒˜D−1/2 =
+⎛
+⎜
+⎝
+1
+√
+2
+0
+0
+0
+1
+√
+3
+0
+0
+0
+1
+√
+2
+⎞
+⎟
+⎠
+3. Normalized Matrix ˆA = ˜D−1/2˜A˜D−1/2:
+ˆA =
+⎛
+⎜
+⎝
+1
+2
+1
+√
+6
+0
+1
+√
+6
+1
+3
+1
+√
+6
+0
+1
+√
+6
+1
+2
+⎞
+⎟
+⎠≈
+⎛
+⎜
+⎝
+0.50
+0.41
+0
+0.41
+0.33
+0.41
+0
+0.41
+0.50
+⎞
+⎟
+⎠
+4. Output H(1) = ˆAXW for Node 1:
+h(1)
+1
+= 0.50(10) + 0.41(20) + 0(30) = 13.2
+Node 1 smoothly blends its own value (10) with
+its neighbor Node 2 (20), scaled by their
+degrees!
+10
+
+=== Slide 15 ===
+Why Can’t GCN Use Different Weights for Different Neighbors?
+2D Image Convolution (CNN)
+• Neighbors have a fixed spatial
+layout (Top-Left, Top, Center,
+Bottom-Right).
+• A 3 × 3 kernel learns 9 distinct
+weight matrices W1, . . . , W9:
+hi =
+9
+∑︂
+k=1
+Wk · xneighbor(i,k)
+• Capable of detecting oriented
+edges (e.g., vertical vs. horizontal
+Sobel filter).
+Graph Convolution (GCN)
+• Neighbors N(i) are an unordered
+set of variable size.
+• There is no “top-left” neighbor!
+• To preserve permutation
+invariance, we must share the
+same weight matrix W across all
+neighbors:
+hi = σ
+⎛
+⎝
+∑︂
+j∈N(i)∪{i}
+1
+√︂
+˜di˜dj
+Wxj
+⎞
+⎠
+11
+
+=== Slide 16 ===
+GCN Layer: Matrix Form vs. Node-Wise Equation
+Students often see two different formulas for the exact same Kipf & Welling GCN
+layer. They are 100% identical:
+1. Global Matrix Form (Used in Implementations)
+H(l+1) = σ
+(︂
+˜D−1/2˜A˜D−1/2H(l)W(l))︂
+Here ˜A = A + IN and ˜Dii = di + 1 (degree plus self-loop).
+2. Local Node-Wise Form (Used in Proofs & Pen-and-Paper Exams)
+For a single node i, its updated feature vector h(l+1)
+i
+∈RFout is:
+h(l+1)
+i
+= σ
+⎛
+⎝
+∑︂
+j∈N(i)∪{i}
+1
+√︁
+(di + 1)(dj + 1) h(l)
+j W(l)
+⎞
+⎠
+Intuition: Transform every neighbor’s feature vector by W(l), scale it down if either node i or
+neighbor j is a high-degree hub, sum them up, and apply non-linearity σ.
+12
+
+=== Slide 17 ===
+Message Passing, GraphSAGE &
+Graph Attention (GAT)
+
+=== Slide 18 ===
+General Framework: Message Passing Neural Networks (MPNN)
+Almost all modern GNNs can be expressed as a two-step Message Passing
+paradigm repeated for L layers (l = 1, . . . , L):
+1. Message & Aggregation Step
+Each neighbor u ∈N(v) sends a message to node v, which aggregates them via
+a permutation-invariant operator ⨁︁(SUM, MEAN, MAX):
+m(l)
+v =
+⨁︂
+u∈N(v)
+ψ(l) (︂
+h(l−1)
+v
+, h(l−1)
+u
+, euv
+)︂
+2. Node Update Step
+Node v combines its own previous state h(l−1)
+v
+with the aggregated message m(l)
+v :
+h(l)
+v = ϕ(l) (︂
+h(l−1)
+v
+, m(l)
+v
+)︂
+13
+
+=== Slide 19 ===
+Graph Attention Networks (GAT): Not All Neighbors Are Equal
+• Limitation of GCN: The weight between node i and neighbor j is fixed purely
+by node degrees
+1
+√︂
+˜di˜dj
+. It ignores feature content!
+• GAT Solution (Veličković et al., 2018): Apply the Self-Attention mechanism
+(from Lecture 7) strictly over connected graph edges j ∈N(i) ∪{i}:
+14
+
+=== Slide 20 ===
+Graph Attention Networks (GAT): Not All Neighbors Are Equal
+Step-by-Step GAT Mechanism
+1. Linear Projection: Transform node features zi = Whi.
+2. Edge Attention Logits: Compute pair importance via a shared attention vector a:
+eij = LeakyReLU
+(︁
+aT[︁
+Whi ∥Whj
+]︁)︁
+3. Neighborhood Softmax: Normalize weights across node i’s neighbors:
+αij = softmaxj(eij) =
+exp(eij)
+∑︁
+k∈N(i)∪{i} exp(eik)
+4. Weighted Sum: h(l+1)
+i
+= σ
+(︂∑︁
+j∈N(i)∪{i} αijWh(l)
+j
+)︂
+(extended to Multi-Head
+Attention).
+15
+
+=== Slide 21 ===
+Transductive vs. Inductive Graph Learning
+Transductive Setting (Full-Batch GCN)
+• Standard GCN requires the entire
+graph Laplacian ˜D−1/2˜A˜D−1/2 in GPU
+memory during training.
+• Both labeled training nodes and
+unlabeled test nodes are present in
+the graph from Day 1.
+• Issues: Cannot scale to 100M-node
+graphs; struggles when brand-new
+nodes or subgraphs arrive in
+production.
+Inductive Setting (GraphSAGE)
+• Trains on sampled mini-batches of
+ego-networks (e.g., sample at most
+S1 = 25 1-hop and S2 = 10 2-hop
+neighbors per node).
+• Explicitly separates self-features from
+aggregated neighborhood:
+h(l)
+v = σ
+(︂
+W(l) ·
+[︁
+h(l−1)
+v
+∥AGG({h(l−1)
+u
+})
+]︁)︂
+• Benefit: Generalizes immediately to
+completely unseen graphs (e.g., new
+protein structures).
+16
+
+=== Slide 22 ===
+Worked Example: Computing GAT Attention Weights Step-by-Step
+Consider node 1 connected to neighbor 2 (and itself). Suppose projected features are
+Wh1 = [1, 0]T and Wh2 = [0, 2]T, and the learnable attention vector is
+a = [0.5, −0.5, 1.0, 0.5]T.
+1. Concatenate pairs [Wh1 ∥Whj]:
+[Wh1 ∥Wh1] = [1, 0, 1, 0]T,
+[Wh1 ∥Wh2] = [1, 0, 0, 2]T
+2. Compute raw attention logits e1j = LeakyReLU(aT[Wh1 ∥Whj]):
+e11 = 0.5(1) −0.5(0) + 1.0(1) + 0.5(0) = 1.5
+e12 = 0.5(1) −0.5(0) + 1.0(0) + 0.5(2) = 1.5
+3. Normalize via Softmax over N(1) = {1, 2}:
+α11 =
+e1.5
+e1.5 + e1.5 = 0.5,
+α12 =
+e1.5
+e1.5 + e1.5 = 0.5
+4. Weighted Aggregation: hnew
+1
+= σ
+(︁
+0.5 · [1, 0]T + 0.5 · [0, 2]T)︁
+= σ([0.5, 1.0]T).
+17
+
+=== Slide 23 ===
+Expressive Power of GNNs: Mean vs. Max vs. Sum (GIN)
+Suppose all nodes have the same scalar feature hu = 1. How do different
+aggregators distinguish neighborhoods?
+• Scenario A: Node v1 has two neighbors with feature [1, 1].
+• Scenario B: Node v2 has four neighbors with feature [1, 1, 1, 1].
+Failure of Mean & Max
+• MEAN({1, 1}) = 1.0 =
+MEAN({1, 1, 1, 1}).
+• MAX({1, 1}) = 1.0 = MAX({1, 1, 1, 1}).
+• Both fail to count structural
+multiplicity (multiset size)!
+GIN (Graph Isomorphism Network)
+Uses injective SUM aggregation + MLP
+(matching the Weisfeiler-Lehman
+isomorphism test):
+h(l)
+v = MLP(l)
+⎛
+⎝(1 + ϵ(l))h(l−1)
+v
++
+∑︂
+u∈N(v)
+h(l−1)
+u
+⎞
+⎠
+18
+
+=== Slide 24 ===
+Graph Tasks, Pathologies & PyTorch
+Geometric
+
+=== Slide 25 ===
+Three Levels of Prediction Tasks on Graphs
+Once L layers of GNN produce final node embeddings h(L)
+v
+∈Rd, we can solve
+three distinct task types:
+1. Node-Level
+• Classify each node v
+individually:
+ˆyv = Softmax(Wclsh(L)
+v )
+• Ex: Fraudulent
+account detection,
+citation topic
+classification.
+2. Edge-Level (Link)
+• Predict if an edge
+exists or its class
+between pair (u, v):
+ˆyuv = σ
+(︂
+h(L)T
+u
+h(L)
+v
+)︂
+• Ex: Recommender
+systems, drug
+side-effects.
+3. Graph-Level
+• Pool all nodes into
+one vector (like GAP
+in CNNs):
+hG = 1
+|V|
+∑︂
+v∈V
+h(L)
+v
+• Ex: Molecule toxicity,
+protein property
+prediction.
+19
+
+=== Slide 26 ===
+Deep Dive: Link Prediction & Negative Sampling
+How do we train a GNN to predict missing or future edges (e.g., friend
+recommendations, drug-target interaction)?
+1. Encode Nodes: Run the GNN over the observed graph to obtain node
+embeddings hu, hv ∈Rd for all nodes.
+2. Edge Decoder (Score Function): Predict the probability of an edge (u, v) using
+a dot product or bilinear layer:
+ˆyuv = σ
+(︁
+hT
+uhv
+)︁
+∈(0, 1)
+3. Negative Sampling (Crucial Training Step):
+• Observed edges (u, v) ∈E serve as Positive Examples (yuv = 1).
+• Training only on positives would make the network predict 1.0 for every pair!
+• For every positive edge, we randomly sample a non-existent edge (u, v−) /∈E as
+a Negative Example (yuv−= 0) and optimize Binary Cross-Entropy (BCE).
+20
+
+=== Slide 27 ===
+Worked Example: Link Prediction with Dot-Product Decoder
+Suppose a 2-layer GCN produces the following 3D embeddings for three users in a social
+network:
+hAlice = [2.0, 1.0, 0.0]T,
+hBob = [1.0, 2.0, 0.0]T,
+hCharlie = [−1.0, −1.0, 0.0]T
+1. Predict Link Probability between Alice and Bob
+zA,B = hT
+AlicehBob = (2.0)(1.0) + (1.0)(2.0) + (0)(0) = 4.0
+ˆyA,B = σ(4.0) =
+1
+1 + e−4.0 ≈0.982
+(High probability of connection)
+2. Predict Link Probability between Alice and Charlie
+zA,C = hT
+AlicehCharlie = (2.0)(−1.0) + (1.0)(−1.0) + (0)(0) = −3.0
+ˆyA,C = σ(−3.0) =
+1
+1 + e3.0 ≈0.047
+(Unlikely to connect)
+21
+
+=== Slide 28 ===
+Graph-Level Classification & Disjoint Mini-Batching
+• Global Readout Layer: To classify an entire molecule Gk with Nk atoms, we
+pool all final node embeddings into a single graph vector hGk (analogous to
+GAP in CNNs):
+hGk = 1
+Nk
+∑︂
+v∈Vk
+h(L)
+v
+or
+hGk = Concat
+(︂
+MEAN({hv}), MAX({hv})
+)︂
+• How do we batch graphs with different numbers of nodes?
+• Padding adjacency matrices with zeros wastes memory.
+• Block-Diagonal Batching (PyG): Combine B small graphs into one giant
+disconnected graph:
+Abatch =
+⎛
+⎜
+⎝
+A1
+0
+0
+0
+A2
+0
+0
+0
+A3
+⎞
+⎟
+⎠,
+Xbatch =
+⎛
+⎜
+⎝
+X1
+X2
+X3
+⎞
+⎟
+⎠,
+batch_idx = [0, 0, 0, 1, 1, 2, 2, 2, 2]
+• Message passing never crosses between graphs because no edges connect
+them!
+22
+
+=== Slide 29 ===
+Incorporating Edge Features (eij) into Message Passing
+In many domains, edges carry rich multi-dimensional attributes eij ∈RFe (e.g.,
+bond type and bond length in molecules, distance and speed limit on roads).
+• 1. Edge-Conditioned Message Passing (MPNN): Include eij directly inside the
+message function:
+m(l)
+ij = MLPmsg
+(︂[︁
+h(l−1)
+i
+∥h(l−1)
+j
+∥eij
+]︁)︂
+,
+h(l)
+i
+= σ
+⎛
+⎝Wh(l−1)
+i
++
+∑︂
+j∈N(i)
+m(l)
+ij
+⎞
+⎠
+• 2. GATv2 with Edge Attributes: Inject edge features into the attention score
+calculation so edge type modulates neighbor importance:
+eattn
+ij
+= aTLeakyReLU
+(︁
+Wshi + Wthj + Weeij
+)︁
+23
+
+=== Slide 30 ===
+Why Aren’t GNNs 100 Layers Deep? The Over-Smoothing Problem
+In CNNs (ResNet), stacking 50–150 layers improves accuracy. In GNNs, stacking
+more than 3 to 5 layers often destroys performance! Why?
+• k-Hop Receptive Field:
+• 1 GNN layer aggregates 1-hop neighbors.
+• k GNN layers aggregate the k-hop neighborhood around each node.
+• Small-World Phenomenon: Real graphs have tiny diameters (“six degrees of
+separation”). Within k = 5 or 6 hops, almost every node’s receptive field
+covers the entire graph!
+• Over-Smoothing: Repeatedly averaging neighbor features acts as a low-pass
+Laplacian smoothing filter. As L →∞, all node embeddings converge to the
+exact same vector:
+h(L)
+i
+≈h(L)
+j
+∀i, j ∈V
+=⇒
+Node classification becomes impossible!
+24
+
+=== Slide 31 ===
+How to Build Deeper GNNs: Mitigating Over-Smoothing
+If stacking > 4 GCN layers causes node representations to collapse, how do we
+capture long-range dependencies?
+1. Residual / Initial Connections
+(GCNII)
+Add a skip connection back to the
+previous layer H(l) or even to the initial
+input features H(0):
+H(l+1) = σ
+(︂
+(1 −α)˜PH(l) + αH(0))︂
+Ensures each node retains its unique
+identity regardless of depth.
+2. Jumping Knowledge (JK-Net) &
+DropEdge
+• JK-Net: Concatenate representations
+from all intermediate layers
+[h(1)
+v ∥h(2)
+v
+∥. . . ∥h(L)
+v ] before the final
+classifier (like DenseNet).
+• DropEdge: Randomly mask out a
+fraction of edges during each training
+epoch (graph equivalent of Dropout),
+slowing down message convergence.
+25
+
+=== Slide 32 ===
+Heterogeneous Graphs & Relational GCN (R-GCN)
+Real-world enterprise graphs rarely have a single node type or a single edge type.
+• Heterogeneous Graph: Contains multiple node types (e.g., Author, Paper,
+Institution) and multiple relation types r ∈R (writes, cites,
+affiliated_with).
+• Relational GCN (R-GCN): Learns a separate transformation matrix W(l)
+r
+for
+each relation type r:
+h(l+1)
+i
+= σ
+⎛
+⎝W(l)
+0 h(l)
+i
++
+∑︂
+r∈R
+∑︂
+j∈N r
+i
+1
+|N r
+i |W(l)
+r h(l)
+j
+⎞
+⎠
+• Application: Knowledge Graph Completion, biomedical drug repurposing
+(predicting Drug treats
+−−−→Disease edges), and fraud detection.
+26
+
+=== Slide 33 ===
+The Grand Unification: Deep Learning Across Geometries
+Every architecture we studied in this course is a specialization of the exact same principle:
+exploiting the symmetry and structure of the underlying data domain:
+Architecture
+Data Domain
+Neighborhood N(i)
+Key Inductive Bias
+MLP / DNN
+Feature Vectors (Rd)
+All features (Fully Connected)
+None (general approximator)
+CNN
+2D Regular Grid (Images)
+Fixed k × k spatial window
+Spatial translation equivariance
+RNN / LSTM
+1D Directed Chain (Time/Text)
+Immediate past step t −1
+Temporal recurrence / causality
+GNN (GCN/GAT)
+Arbitrary Graph G = (V, E)
+Connected 1-hop nodes N(i)
+Node permutation equivariance
+Transformer
+Fully Connected Graph (Set)
+All tokens (1 . . . N) via QKT
+Global context (needs Pos. Enc.)
+Notice: A standard Transformer without causal masking is mathematically a Graph
+Attention Network (GAT) operating on a complete (fully connected) graph!
+27
+
+=== Slide 34 ===
+Graph Neural Networks – References & Sources
+• Kipf, Thomas N., and Max Welling. “Semi-supervised classification with graph convolutional
+networks.” ICLR (2017).
+• Hamilton, Will, Zhitao Ying, and Jure Leskovec. “Inductive representation learning on large
+graphs (GraphSAGE).” NeurIPS (2017).
+• Veličković, Petar, et al. “Graph attention networks (GAT).” ICLR (2018).
+• Xu, Keyulu, et al. “How powerful are graph neural networks? (GIN).” ICLR (2019).
+• Distill.pub Visual Interactive Guide: A Gentle Introduction to Graph Neural Networks
+https://distill.pub/2021/gnn-intro/
+• PyTorch Geometric (PyG) Documentation:
+https://pytorch-geometric.readthedocs.io/
+28
+
+=== Slide 35 ===
+Questions?

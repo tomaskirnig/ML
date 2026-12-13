@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>ML Written Exam Simulator · 3GXBK</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f7fb, #111318);
+    --surface: light-dark(#ffffff, #1b1f28);
+    --surface-2: light-dark(#eef1f7, #242936);
+    --text: light-dark(#151821, #eef1f6);
+    --muted: light-dark(#566074, #9aa4b8);
+    --border: light-dark(#d4dbe7, #32394a);
+    --accent: light-dark(#4f46e5, #818cf8);
+    --ok: light-dark(#15803d, #4ade80);
+    --ok-bg: light-dark(#dcfce7, #143322);
+    --bad: light-dark(#b91c1c, #f87171);
+    --bad-bg: light-dark(#fee2e2, #38181b);
+    --warn: light-dark(#b45309, #fbbf24);
+    --warn-bg: light-dark(#fef3c7, #362810);
+    accent-color: var(--accent);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; padding: 1rem; }
+
+  header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  h1 { font-size: 1.25rem; margin: 0; }
+  .sub { font-size: 0.875rem; color: var(--muted); margin: 0.15rem 0 0; }
+
+  .stats-pill {
+    display: inline-flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.85rem;
+    background: var(--surface-2);
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+    align-items: center;
+  }
+
+  button, select {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 0.85rem;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    color: light-dark(#ffffff, #0e1017);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .inline-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.9rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+
+  progress {
+    appearance: none;
+    border: 0 solid;
+    overflow: clip;
+    flex: 1 1 200px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  progress::-webkit-progress-bar { background: transparent; }
+  progress::-webkit-progress-value {
+    background: var(--accent);
+    border-radius: 999px;
+    transition: inline-size 0.25s;
+  }
+  progress::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: 999px;
+    transition: inline-size 0.25s;
+  }
+
+  .live-status { font-size: 0.875rem; font-weight: 600; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .q-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.82rem;
+  }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .badge {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.15rem 0.5rem;
+    font-weight: 600;
+  }
+  .badge.real { border-color: var(--accent); color: var(--accent); }
+  .pts { font-weight: 700; color: var(--muted); }
+
+  .prompt { font-size: 1.02rem; font-weight: 600; margin: 0.35rem 0 0.85rem; white-space: pre-line; }
+
+  .opt-list { display: grid; gap: 0.45rem; }
+  .opt-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--bg);
+  }
+  .opt-label:hover { border-color: var(--accent); }
+  .opt-label input { margin-top: 0.22rem; flex-shrink: 0; }
+  .opt-label.is-ok { background: var(--ok-bg); border-color: var(--ok); }
+  .opt-label.is-bad { background: var(--bad-bg); border-color: var(--bad); }
+
+  .tf-row { display: flex; gap: 0.75rem; margin-bottom: 0.65rem; flex-wrap: wrap; }
+  .tf-row .opt-label { min-width: 120px; }
+
+  .match-grid { display: grid; gap: 0.6rem; }
+  .match-row {
+    display: grid;
+    grid-template-columns: 1fr minmax(210px, 46%);
+    gap: 0.65rem;
+    align-items: center;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .match-row.is-ok { background: var(--ok-bg); border-color: var(--ok); }
+  .match-row.is-bad { background: var(--bad-bg); border-color: var(--bad); }
+  .match-row select { width: 100%; }
+
+  @media (max-width: 640px) {
+    .match-row { grid-template-columns: 1fr; }
+  }
+
+  textarea.exam-lines {
+    width: 100%;
+    min-height: 112px;
+    padding: 0.55rem 0.75rem;
+    font: inherit;
+    font-size: 0.94rem;
+    line-height: 1.85;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    resize: vertical;
+    background-color: var(--bg);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(1.85em - 1px),
+      var(--border) calc(1.85em - 1px),
+      var(--border) 1.85em
+    );
+    background-attachment: local;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    align-items: center;
+  }
+
+  details.explain {
+    margin-top: 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.55rem 0.8rem;
+    background: var(--surface-2);
+  }
+  details.explain summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  details.explain summary::-webkit-details-marker { display: none; }
+  details.explain .exp-body { margin-top: 0.5rem; font-size: 0.92rem; }
+  details.explain ul { margin: 0.35rem 0; padding-left: 1.2rem; }
+
+  .feedback-banner {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .feedback-banner.ok { background: var(--ok-bg); color: var(--ok); }
+  .feedback-banner.bad { background: var(--bad-bg); color: var(--bad); }
+  .feedback-banner.warn { background: var(--warn-bg); color: var(--warn); }
+
+  .self-grade { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.6rem;
+    margin: 0.8rem 0;
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem 0.8rem;
+  }
+  .stat-box .big { font-size: 1.35rem; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 0.88rem; }
+  code { background: var(--surface-2); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top-row">
+      <div>
+        <h1>ML Written Exam Simulator · 3GXBK</h1>
+        <p class="sub">VŠB-TUO · 11 přednášek (66 otázek) · Single choice, Matching, True/False + justify, Open</p>
+      </div>
+      <div class="stats-pill">
+        <span id="hist-done">Vyřešeno: 0</span>
+        <span id="hist-miss">Chyb k opravě: 0</span>
+        <button type="button" id="btn-reset-hist" title="Vynulovat uložené chyby" style="padding:0.2rem 0.5rem;font-size:0.78rem;">Reset</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" class="primary" id="btn-exam">🎯 Reálný test (8 ot. / 100 b)</button>
+      <button type="button" id="btn-orig">📄 Originál 3GXBK (z fotek)</button>
+      <button type="button" id="btn-sprint">⚡ ADHD Sprint (5 ot.)</button>
+      <button type="button" id="btn-mistakes">🔁 Procvičit chyby (0)</button>
+      <select id="topic-filter" aria-label="Filtr tématu pro ADHD Sprint">
+        <option value="all">Všechna témata (ml_01–ml_11)</option>
+      </select>
+      <label class="inline-opt">
+        <input type="checkbox" id="chk-incl-1011" checked>
+        Zahrnout ml_10 &amp; ml_11 v Reálném testu
+      </label>
+    </div>
+
+    <div class="status-bar">
+      <progress id="prog" value="0" max="100"></progress>
+      <div class="live-status" id="live-status" role="status" aria-live="polite">Vyber režim výše a začni.</div>
+      <div class="muted" id="timer-box"></div>
+    </div>
+  </header>
+
+  <main id="app"></main>
+</div>
+
+<script>
+const TOPICS = {
+  ml_01: "DNN Basics & Optimization",
+  ml_02: "Classification & Regression",
+  ml_03: "CNNs & Vision Transformers",
+  ml_04: "Autoencoders, VAE & U-Net",
+  ml_05: "Recurrent Networks",
+  ml_06: "NLP & Word Embeddings",
+  ml_07: "Transformers & BERT",
+  ml_08: "Object Detection",
+  ml_09: "Generative Models",
+  ml_10: "Time Series Analysis",
+  ml_11: "Graph Neural Networks"
+};
+
+const QUESTIONS = [
+  // ======================== REAL EXAM 3GXBK (8 questions = 100 pts) ========================
+  {
+    id: "q_real_1", topic: "ml_01", topicLabel: TOPICS.ml_01, type: "single", pts: 10, realExam: true,
+    prompt: "Which statement best describes mini-batch gradient descent?",
+    options: [
+      "Weights are updated after every single training sample, so each update uses exactly one example.",
+      "Weights are updated after each small subset of samples (e.g., 32–64), balancing gradient stability and computational efficiency.",
+      "Weights are updated once per epoch, after computing the gradient over the entire training set.",
+      "Weights are updated only when the validation loss increases, using all samples seen since the last update."
+    ],
+    answer: 1,
+    explain: "Mini-batch GD dělá update po malé podmnožině (např. 32–64). A = SGD (1 vzorek), C = Batch GD (celý dataset)."
+  },
+  {
+    id: "q_real_2", topic: "ml_03", topicLabel: TOPICS.ml_03, type: "open", pts: 24, realExam: true,
+    prompt: "Stacking many plain convolutional layers often makes performance worse. Explain intuitively how a residual block y = F(x) + x helps in:\n1. the forward pass,\n2. the backward pass.",
+    rubric: [
+      "Forward pass: Skip connection přímo přenáší vstup x. Pokud je hlubší vrstva zbytečná, síť snadno nastaví váhy k nule (F(x) -> 0) a naučí se identitu y = x bez degradace přesnosti.",
+      "Backward pass: Derivace dy/dx = dF/dx + 1 obsahuje konstantní +1 člen — vytváří přímou dálnici pro gradient až k raným vrstvám a brání mizení gradientu (vanishing gradient)."
+    ],
+    explain: "Klíčové pojmy: identity mapping (F(x)->0), skip connection, dy/dx = dF/dx + 1 (gradient superhighway)."
+  },
+  {
+    id: "q_real_3", topic: "ml_04", topicLabel: TOPICS.ml_04, type: "single", pts: 10, realExam: true,
+    prompt: "Why does a VAE use the reparameterization trick z = μ + σ ⊙ ε, ε ~ N(0, 1)?",
+    options: [
+      "It rescales every latent vector to unit length, so that the KL divergence term becomes zero.",
+      "Sampling z directly from N(μ, σ²) is not differentiable; moving the randomness into ε lets gradients flow through μ and σ.",
+      "It replaces the continuous latent space with a discrete codebook, so each input is mapped to a discrete vector.",
+      "It removes all randomness from the VAE, so the encoder always outputs the same latent vector."
+    ],
+    answer: 1,
+    explain: "Náhodné vzorkování z ~ N(μ, σ²) nepropustí gradient. Přesun šumu do externího ε ~ N(0,1) umožní backprop přes μ a σ. (C popisuje VQ-VAE.)"
+  },
+  {
+    id: "q_real_4", topic: "ml_05", topicLabel: TOPICS.ml_05, type: "tf", pts: 12, realExam: true,
+    prompt: "A bidirectional RNN is a good choice for live speech transcription where every word must be shown immediately as it is spoken, because it uses both past and future context and is therefore more accurate.",
+    answer: false,
+    justification: "FALSE: Bidirectional RNN zpracovává sekvenci dopředu i dozadu, takže potřebuje budoucí kontext (slova, která ještě nebyla vyslovena). U live zero-latency přepisu není budoucnost k dispozici.",
+    explain: "Bi-RNN vyžaduje celou sekvenci najednou -> pro offline NLP super, pro real-time streaming nepoužitelné."
+  },
+  {
+    id: "q_real_5", topic: "ml_06", topicLabel: TOPICS.ml_06, type: "single", pts: 10, realExam: true,
+    prompt: "What is the difference between the Skip-Gram and CBOW variants of Word2Vec?",
+    options: [
+      "Skip-Gram produces a different vector for every occurrence of a word, whereas CBOW produces one vector per word.",
+      "Skip-Gram is trained only on single characters, whereas CBOW is trained on whole sentences treated as single tokens.",
+      "Skip-Gram predicts the surrounding context words from the center word, whereas CBOW predicts the center word from its context.",
+      "Skip-Gram predicts the center word from its surrounding context words, whereas CBOW predicts the context from the center word."
+    ],
+    answer: 2,
+    explain: "Skip-Gram: středové slovo -> okolní kontext. CBOW (Continuous Bag of Words): kontext -> středové slovo. Oba jsou v Word2Vec context-independent."
+  },
+  {
+    id: "q_real_6", topic: "ml_07", topicLabel: TOPICS.ml_07, type: "open", pts: 12, realExam: true,
+    prompt: "Why must positional encodings be added to the token embeddings of a Transformer? What would happen to the sentences \"Dog bites man\" and \"Man bites dog\" in a Transformer encoder without them?",
+    rubric: [
+      "Self-attention je permutačně ekvivariantní — bez rekurence a konvolucí nemá žádnou vestavěnou informaci o pořadí tokenů. Positional encodings vnáší pozici slova do reprezentace.",
+      "Bez PE mají \"Dog bites man\" a \"Man bites dog\" úplně stejnou množinu embeddingů (bag of tokens) a dají identické (jen přeskládané) výstupní reprezentace — enkodér nerozliší podmět od předmětu."
+    ],
+    explain: "Pozor: Positional encodings se k embeddingům PŘIČÍTAJÍ (ne konkatenují)."
+  },
+  {
+    id: "q_real_7", topic: "ml_08", topicLabel: TOPICS.ml_08, type: "single", pts: 12, realExam: true,
+    prompt: "How do anchor-free detectors (e.g., YOLOv8 and later) predict bounding boxes?",
+    options: [
+      "The model detects only objects with a fixed 1:1 aspect ratio, which removes the need to tune anchor shapes.",
+      "The model no longer predicts box coordinates at all and outputs only a class label for each grid cell.",
+      "Each grid point directly predicts its distances to the four box edges, so no predefined anchor shapes are needed.",
+      "Each grid cell predicts offsets relative to predefined anchor templates, whose sizes come from k-means on training boxes."
+    ],
+    answer: 2,
+    explain: "Anchor-free YOLOv8+ regreduje z každého grid bodu přímo 4 vzdálenosti ke hranám boxu (top, bottom, left, right). D popisuje anchor-based YOLOv2."
+  },
+  {
+    id: "q_real_8", topic: "ml_09", topicLabel: TOPICS.ml_09, type: "single", pts: 10, realExam: true,
+    prompt: "How do latent diffusion models make high-resolution generation computationally feasible?",
+    options: [
+      "They generate a small 64×64 image in pixel space and then enlarge it using simple bilinear interpolation.",
+      "They reduce the number of training images by learning only from text embeddings instead of real pictures.",
+      "They run the denoising in the compressed latent space of an autoencoder and decode to pixels once at the end.",
+      "They replace the iterative denoising with a single forward pass of a GAN generator in pixel space."
+    ],
+    answer: 2,
+    explain: "LDM (např. Stable Diffusion) komprimuje obraz VAE enkodérem, difuzi provede v malém latentním prostoru a VAE dekodér na konci 1× rekonstruuje pixely."
+  },
+
+  // ======================== ML_01: DNN BASICS & OPTIMIZATION ========================
+  {
+    id: "q_01_1", topic: "ml_01", topicLabel: TOPICS.ml_01, type: "single", pts: 10, realExam: false,
+    prompt: "Which adaptive optimizer decouples weight decay from the gradient-based adaptive update for better generalization?",
+    options: ["Adagrad", "RMSprop", "Adam", "AdamW"],
+    answer: 3,
+    explain: "AdamW odděluje weight decay (+ λw) od adaptivního škálování 1. a 2. momentu."
+  },
+  {
+    id: "q_01_2", topic: "ml_01", topicLabel: TOPICS.ml_01, type: "single", pts: 10, realExam: false,
+    prompt: "What problem does Batch Normalization primarily solve during deep network training?",
+    options: [
+      "Internal Covariate Shift by standardizing layer outputs per batch",
+      "Vanishing memory in sequences longer than 200 steps",
+      "Floating-point underflow when multiplying pixel probabilities",
+      "Lack of permutation invariance in graph adjacency matrices"
+    ],
+    answer: 0,
+    explain: "BatchNorm stabilizuje distribuci aktivací (Internal Covariate Shift) vzorcem x' = (x - mean) / sqrt(var + eps)."
+  },
+  {
+    id: "q_01_3", topic: "ml_01", topicLabel: TOPICS.ml_01, type: "tf", pts: 12, realExam: false,
+    prompt: "In Adagrad, the effective learning rate can increase again in later epochs if gradients become small.",
+    answer: false,
+    justification: "FALSE: Adagrad sčítá všechny historické čtverce gradientů G_t = sum((∇L_i)^2). Suma je neklesající, takže efektivní learning rate η / sqrt(G_t + ε) může jen klesat.",
+    explain: "Právě toto předčasné zastavení učení v Adagradu opravil RMSprop pomocí klouzavého průměru (EWMA)."
+  },
+  {
+    id: "q_01_4", topic: "ml_01", topicLabel: TOPICS.ml_01, type: "open", pts: 12, realExam: false,
+    prompt: "Explain the difference between High Bias and High Variance, and list at least three ways from the lectures to fix Underfitting.",
+    rubric: [
+      "High Bias = Underfitting (model má chybné předpoklady a nezachytí vztahy ani na trénovacích datech). High Variance = Overfitting (model je citlivý na šum a špatně generalizuje).",
+      "4 způsoby řešení Underfittingu ze slidů: (1) snížit regularizaci, (2) prodloužit trénink, (3) vybrat/přidat komplexnější features, (4) zvýšit komplexitu modelu (více neuronů/vrstev)."
+    ],
+    explain: "Častá past: studenti si pletou bias (underfitting) a variance (overfitting)."
+  },
+  {
+    id: "q_01_5", topic: "ml_01", topicLabel: TOPICS.ml_01, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each regularization / optimization concept (1–4) with its description (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. L1 Regularization (Lasso)", answer: "B" },
+      { left: "2. L2 Regularization (Ridge)", answer: "E" },
+      { left: "3. Dropout (at training time)", answer: "A" },
+      { left: "4. RMSprop", answer: "D" }
+    ],
+    options: {
+      A: "Randomly zeroes a fraction p of hidden activations to prevent interdependent learning",
+      B: "Adds penalty λ · Σ|β_j| to the cost function",
+      C: "Maintains cumulative sum of all past squared gradients since step 1",
+      D: "Uses exponentially decaying average of squared gradients to avoid shrinking LR to zero",
+      E: "Adds penalty λ · Σ(β_j²) to the cost function",
+      F: "Applies sign-only updates without momentum"
+    },
+    explain: "L1 = |β| (Lasso), L2 = β² (Ridge), Dropout = nulování p aktivací při tréninku, RMSprop = EWMA čtverců gradientů."
+  },
+
+  // ======================== ML_02: CLASSIFICATION & REGRESSION ========================
+  {
+    id: "q_02_1", topic: "ml_02", topicLabel: TOPICS.ml_02, type: "single", pts: 10, realExam: false,
+    prompt: "You need a neural network to tag news articles where each article can belong to multiple topics simultaneously (e.g., Sports AND Politics). Which output activation and loss should you choose?",
+    options: [
+      "K Softmax neurons + Categorical Cross-Entropy",
+      "K independent Sigmoid neurons + averaged Binary Cross-Entropy",
+      "1 Linear neuron + Mean Squared Error",
+      "K ReLU neurons + Mean Absolute Error"
+    ],
+    answer: 1,
+    explain: "Multi-label (nevýlučné třídy) potřebuje K nezávislých Sigmoid (pravděpodobnosti se nesčítají do 1) + BCE pro každý neuron."
+  },
+  {
+    id: "q_02_2", topic: "ml_02", topicLabel: TOPICS.ml_02, type: "tf", pts: 12, realExam: false,
+    prompt: "For regression tasks predicting unbounded real values, the output neuron should use a Sigmoid activation combined with Binary Cross-Entropy.",
+    answer: false,
+    justification: "FALSE: Regrese potřebuje na výstupu Lineární (identickou) aktivaci bez ořezu rozsahu a ztrátu MSE nebo MAE.",
+    explain: "Sigmoid omezí výstup na (0, 1) — hodí se pro binární klasifikaci, ne obecnou regresi."
+  },
+  {
+    id: "q_02_3", topic: "ml_02", topicLabel: TOPICS.ml_02, type: "open", pts: 12, realExam: false,
+    prompt: "Why do we pair Softmax/Sigmoid with Cross-Entropy loss instead of MSE for classification?",
+    rubric: [
+      "Klasifikační loss měří vzdálenost pravděpodobnostních distribucí, ne číselnou blízkost.",
+      "Při kombinaci MSE + Sigmoid/Softmax má ztráta velmi plochý gradient právě u extrémně špatných predikcí (saturace), takže učení zpomalí.",
+      "Cross-Entropy + Softmax/Sigmoid zkrátí saturační derivaci a dává čistý gradient vůči logitům rovný (ŷ - y)."
+    ],
+    explain: "Velká chyba + Cross-Entropy = silný opravný signál (ŷ - y)."
+  },
+  {
+    id: "q_02_4", topic: "ml_02", topicLabel: TOPICS.ml_02, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each task (1–4) to its output configuration and loss (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. House price prediction (outlier-robust)", answer: "D" },
+      { left: "2. Spam vs. Not-Spam (single output)", answer: "A" },
+      { left: "3. Image classification (10 exclusive classes)", answer: "C" },
+      { left: "4. Multi-label tagging (non-exclusive)", answer: "F" }
+    ],
+    options: {
+      A: "1 Sigmoid neuron + Binary Cross-Entropy",
+      B: "10 Softmax neurons + MSE",
+      C: "10 Softmax neurons + Categorical Cross-Entropy",
+      D: "1 Linear (identity) neuron + MAE",
+      E: "10 Linear neurons + Categorical Cross-Entropy",
+      F: "K independent Sigmoids + averaged Binary Cross-Entropy"
+    },
+    explain: "MSE trestá velké odchylky víc, MAE je robustnější k outlierům. Výlučné třídy = Softmax + CCE."
+  },
+
+  // ======================== ML_03: CNNS & VISION TRANSFORMERS ========================
+  {
+    id: "q_03_1", topic: "ml_03", topicLabel: TOPICS.ml_03, type: "single", pts: 10, realExam: false,
+    prompt: "Why do modern CNNs like VGG stack two 3×3 convolutional layers instead of using one 5×5 convolutional layer?",
+    options: [
+      "Two 3×3 layers have the same 5×5 receptive field, add an extra ReLU non-linearity, and use fewer parameters (18 vs. 25).",
+      "Two 3×3 layers double the spatial width and height of the input feature map.",
+      "A single 5×5 convolution cannot use padding or stride.",
+      "Two 3×3 layers have 0 trainable parameters, similar to Global Average Pooling."
+    ],
+    answer: 0,
+    explain: "3×3 + 3×3 = 18 vah (místo 25 u 5×5), stejné receptivní pole 5×5 a dvě nelinearity."
+  },
+  {
+    id: "q_03_2", topic: "ml_03", topicLabel: TOPICS.ml_03, type: "single", pts: 10, realExam: false,
+    prompt: "What is the primary role of a 1×1 convolution in GoogLeNet/Inception and ResNet bottlenecks?",
+    options: [
+      "It downsamples spatial width and height by a factor of 2 without pooling.",
+      "It performs a weighted sum across channels per pixel, reducing channel depth before expensive 3×3/5×5 convs.",
+      "It converts a 2D image into 16×16 Transformer patch tokens.",
+      "It removes the need for activation functions inside the network."
+    ],
+    answer: 1,
+    explain: "1×1 konvoluce nemění W×H, ale míchá a redukuje kanály (channel bottleneck) + přidává nelinearitu."
+  },
+  {
+    id: "q_03_3", topic: "ml_03", topicLabel: TOPICS.ml_03, type: "tf", pts: 12, realExam: false,
+    prompt: "Global Average Pooling (GAP) before the Softmax classifier still requires W × H × C trainable parameters to flatten the feature maps.",
+    answer: false,
+    justification: "FALSE: Global Average Pooling pouze aritmeticky zprůměruje každou feature mapu W×H×C na 1×1×C a má 0 trénovatelných parametrů.",
+    explain: "Právě tím eliminuje obří Dense vrstvy (80–90 % vah v AlexNet/VGG) a brání overfittingu."
+  },
+  {
+    id: "q_03_4", topic: "ml_03", topicLabel: TOPICS.ml_03, type: "open", pts: 12, realExam: false,
+    prompt: "How does a Vision Transformer (ViT) process an image, and how does its receptive field in Layer 1 differ from a standard CNN?",
+    rubric: [
+      "ViT rozdělí obraz na pevné patche (např. 16×16) -> zploští je lineární projekcí na embeddingy -> přičte Position Embeddings -> pošle do Transformer Enkodéru -> MLP hlava.",
+      "Na rozdíl od CNN (která má v 1. vrstvě jen lokální receptivní pole podle velikosti kernelu) zachytí ViT díky Self-Attention globální vztahy po celém obrazu už od 1. vrstvy."
+    ],
+    explain: "ViT nemá vestavěnou prostorovou informaci -> Position Embeddings jsou povinné a pro SOTA potřebuje obří data (JFT-300M)."
+  },
+  {
+    id: "q_03_5", topic: "ml_03", topicLabel: TOPICS.ml_03, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each CNN / Vision architecture (1–4) with its defining innovation (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. DenseNet", answer: "C" },
+      { left: "2. MobileNet", answer: "E" },
+      { left: "3. EfficientNet", answer: "A" },
+      { left: "4. GoogLeNet (Inception)", answer: "D" }
+    ],
+    options: {
+      A: "Compound scaling balancing depth, width, and input resolution simultaneously",
+      B: "Uses 11×11 initial filters and Dropout 0.5 in 4096-unit FC layers",
+      C: "Connects every layer to all subsequent layers in a block for feature reuse",
+      D: "Parallel 1×1, 3×3, 5×5 branches with 1×1 channel-reduction bottlenecks",
+      E: "Depthwise separable convolutions splitting spatial and channel filtering",
+      F: "Replaces all convolutions with sinusoidal positional encodings"
+    },
+    explain: "DenseNet = all-to-all feature reuse; MobileNet = depthwise separable; EfficientNet = compound scaling; Inception = paralelní větve + 1×1 bottleneck."
+  },
+
+  // ======================== ML_04: AUTOENCODERS, VAE & U-NET ========================
+  {
+    id: "q_04_1", topic: "ml_04", topicLabel: TOPICS.ml_04, type: "single", pts: 10, realExam: false,
+    prompt: "What happens if you train a β-VAE with β > 1 multiplying the KL divergence term?",
+    options: [
+      "The bottleneck learns a disentangled representation where latent dimensions control independent generative factors.",
+      "The encoder switches to a discrete codebook like VQ-VAE.",
+      "The decoder stops using skip connections and blurs all boundaries.",
+      "The model maximizes reconstruction error to detect outliers."
+    ],
+    answer: 0,
+    explain: "β > 1 zpřísní bottleneck přes KL člen a tlačí model ke statisticky nezávislým (disentangled) faktorům."
+  },
+  {
+    id: "q_04_2", topic: "ml_04", topicLabel: TOPICS.ml_04, type: "single", pts: 10, realExam: false,
+    prompt: "Why does the VAE loss compute log-probabilities instead of multiplying raw pixel probabilities directly?",
+    options: [
+      "Because logarithm forces the latent vector to have zero mean.",
+      "Because multiplying thousands of pixel probabilities causes floating-point underflow (e.g., 10^-5000); log turns products into stable sums.",
+      "Because log-probabilities eliminate the need for a decoder.",
+      "Because PyTorch only supports logarithms on GPU tensors."
+    ],
+    answer: 1,
+    explain: "Součin tisíců pravděpodobností < 1 by podtekl pod přesnost floatu; log(p1*p2) = log(p1)+log(p2) je numericky stabilní."
+  },
+  {
+    id: "q_04_3", topic: "ml_04", topicLabel: TOPICS.ml_04, type: "tf", pts: 12, realExam: false,
+    prompt: "In a Masked Autoencoder (MAE), the ViT encoder processes both visible patches and blank mask tokens so it can learn global context.",
+    answer: false,
+    justification: "FALSE: Enkodér v MAE zpracovává POUZE viditelné (nemaskované) patche (~25 %); mask tokeny se vkládají až na vstup dekodéru.",
+    explain: "Právě vynechání ~75 % maskovaných patchů v enkodéru dělá předtrénink MAE výpočetně velmi efektivní."
+  },
+  {
+    id: "q_04_4", topic: "ml_04", topicLabel: TOPICS.ml_04, type: "open", pts: 12, realExam: false,
+    prompt: "Why does a plain convolutional autoencoder fail at high-precision MRI tumor segmentation, and how does U-Net solve this?",
+    rubric: [
+      "Hrdlo (bottleneck) zachová sémantiku (v mozku je nádor), ale zničí jemné prostorové souřadnice -> hranice segmentace jsou rozmazané.",
+      "U-Net přidává přímé Skip Connections z enkodéru do příslušných vrstev dekodéru (kopírování a konkatenace feature map před ztrátou rozlišení), čímž spojí kontext s přesnou lokalizací."
+    ],
+    explain: "U-Net = symetrický enkodér/dekodér + konkatenace přes skip connections."
+  },
+  {
+    id: "q_04_5", topic: "ml_04", topicLabel: TOPICS.ml_04, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each autoencoder / dimensionality-reduction concept (1–4) with its exact property (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. Linear Autoencoder + MSE", answer: "C" },
+      { left: "2. KL Divergence in VAE", answer: "E" },
+      { left: "3. t-SNE / UMAP", answer: "A" },
+      { left: "4. VQ-VAE", answer: "D" }
+    ],
+    options: {
+      A: "Non-parametric manifold visualization methods (cannot easily map unseen data)",
+      B: "Always requires strictly identical layer counts in encoder and decoder",
+      C: "Learns the exact same linear subspace as PCA",
+      D: "Replaces continuous Gaussian sampling with a learnable discrete codebook",
+      E: "Acts as a 'rubber band' pulling probability clouds toward N(0, I)",
+      F: "Uses 4-step straight Optimal Transport trajectories"
+    },
+    explain: "Lineární AE = PCA podprostor; KL = 'rubber band' k N(0,1); t-SNE/UMAP = neparametrické; VQ-VAE = diskrétní codebook."
+  },
+
+  // ======================== ML_05: RECURRENT NETWORKS ========================
+  {
+    id: "q_05_1", topic: "ml_05", topicLabel: TOPICS.ml_05, type: "single", pts: 10, realExam: false,
+    prompt: "What is the main structural simplification in a GRU compared to an LSTM?",
+    options: [
+      "GRU merges cell state and hidden state into one vector and combines forget & input gates into an update gate.",
+      "GRU replaces backpropagation through time with self-attention.",
+      "GRU adds a fourth gate dedicated strictly to gradient clipping.",
+      "GRU removes all non-linear activation functions from the hidden state."
+    ],
+    answer: 0,
+    explain: "GRU má jen jeden stav h_t + dvě brány (update z_t a reset r_t) -> méně parametrů a rychlejší trénink než LSTM."
+  },
+  {
+    id: "q_05_2", topic: "ml_05", topicLabel: TOPICS.ml_05, type: "single", pts: 10, realExam: false,
+    prompt: "What trade-off arises when using Teacher Forcing during RNN sequence training?",
+    options: [
+      "It eliminates the need for a loss function at each time step.",
+      "It speeds up convergence by feeding ground truth y_{t-1}, but creates Exposure Bias at test time.",
+      "It prevents exploding gradients without changing weight updates.",
+      "It forces the RNN to become bidirectional."
+    ],
+    answer: 1,
+    explain: "Teacher Forcing dodá při tréninku pravý target y_{t-1}, ale při testu síť dostává své vlastní chybné predikce (Exposure Bias)."
+  },
+  {
+    id: "q_05_3", topic: "ml_05", topicLabel: TOPICS.ml_05, type: "tf", pts: 12, realExam: false,
+    prompt: "Gradient clipping (rescaling g when ||g|| > τ) is the primary mechanism used to fix vanishing gradients in vanilla RNNs.",
+    answer: false,
+    justification: "FALSE: Gradient clipping opravuje EXPLODING gradients (přerůstání normy gradientu). Vanishing gradients v RNN řeší brány a cell state v LSTM/GRU.",
+    explain: "Klasická zkoušková záměna: Clipping = Exploding, LSTM/GRU/ResNet = Vanishing."
+  },
+  {
+    id: "q_05_4", topic: "ml_05", topicLabel: TOPICS.ml_05, type: "open", pts: 12, realExam: false,
+    prompt: "Why do vanilla RNNs suffer from vanishing and exploding gradients during Backpropagation Through Time (BPTT), and what does Truncated BPTT change?",
+    rubric: [
+      "Při rozbalení RNN přes T časových kroků se gradient násobí stejnou váhovou maticí W_h opakovaně T-krát — pokud jsou vlastní čísla < 1, gradient mizí (vanishing); pokud > 1, exploduje.",
+      "Truncated BPTT rozdělí dlouhou sekvenci na kratší úseky (chunks), aby omezilo paměťovou a výpočetní náročnost."
+    ],
+    explain: "Opakované maticové násobení v čase -> exponenciální útlum nebo růst."
+  },
+  {
+    id: "q_05_5", topic: "ml_05", topicLabel: TOPICS.ml_05, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each sequence modeling paradigm (1–4) with its lecture example (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. One-to-Many", answer: "C" },
+      { left: "2. Many-to-One", answer: "A" },
+      { left: "3. Many-to-Many (Synced)", answer: "E" },
+      { left: "4. Many-to-Many (Async)", answer: "B" }
+    ],
+    options: {
+      A: "Sentiment Analysis (sequence -> single label)",
+      B: "Machine Translation via Encoder–Decoder",
+      C: "Image Captioning (single image -> word sequence)",
+      D: "Single-image digit classification (LeNet-5)",
+      E: "Per-frame Video Classification",
+      F: "k-means anchor clustering"
+    },
+    explain: "1->M = Image Captioning; M->1 = Sentiment; M->M synced = per-frame Video; M->M async = Machine Translation."
+  },
+
+  // ======================== ML_06: NLP & WORD EMBEDDINGS ========================
+  {
+    id: "q_06_1", topic: "ml_06", topicLabel: TOPICS.ml_06, type: "single", pts: 10, realExam: false,
+    prompt: "Why do fixed-window Neural Language Models still fall short compared to RNNs even though they solve n-gram sparsity?",
+    options: [
+      "They have a fixed context window size and do not share weights across different positions in the window.",
+      "Their model size grows exponentially with vocabulary size |V|^n.",
+      "They assign identical non-zero dot products to all orthogonal one-hot vectors.",
+      "They cannot output a Softmax probability distribution."
+    ],
+    answer: 0,
+    explain: "Window Neural LM řeší sparsity a roste lineárně, ale okno je fixní a váhy pro různé pozice v okně se nesdílí."
+  },
+  {
+    id: "q_06_2", topic: "ml_06", topicLabel: TOPICS.ml_06, type: "single", pts: 10, realExam: false,
+    prompt: "In See et al. (2016) abstractive text summarization, what specific failure does the Coverage mechanism prevent?",
+    options: [
+      "Word repetitions (getting stuck repeating the same words/phrases)",
+      "Exploding gradients in Word2Vec negative sampling",
+      "Orthogonality of one-hot synonym vectors",
+      "Lack of positional encodings in Transformers"
+    ],
+    answer: 0,
+    explain: "Pointer-Generator kopíruje neznámá OOV slova ze zdroje; Coverage brání opakování slov ('usain usain')."
+  },
+  {
+    id: "q_06_3", topic: "ml_06", topicLabel: TOPICS.ml_06, type: "tf", pts: 12, realExam: false,
+    prompt: "Both Word2Vec and GloVe produce context-dependent word embeddings, meaning the word 'bank' gets a different vector in 'river bank' vs. 'bank account'.",
+    answer: false,
+    justification: "FALSE: Word2Vec i GloVe produkují statické, kontextově nezávislé (context-independent) embeddingy — každé slovo má 1 vektor. Kontextově závislé embeddingy potřebují modely jako ELMo nebo BERT.",
+    explain: "Zásadní rozdíl: statické (Word2Vec, GloVe) vs. kontextové (ELMo, BERT)."
+  },
+  {
+    id: "q_06_4", topic: "ml_06", topicLabel: TOPICS.ml_06, type: "open", pts: 12, realExam: false,
+    prompt: "Why do one-hot vectors fail to capture word similarity, and how does the Distributional Hypothesis solve this?",
+    rubric: [
+      "One-hot vektory mají dimenzi |V| a libovolná dvě různá slova (např. 'motel' a 'hotel') jsou navzájem ortogonální — jejich skalární součin je vždy 0.",
+      "Distribuční hypotéza říká, že význam slova je dán slovy v jeho častém okolí; Word2Vec/GloVe tak mapují slova z podobného kontextu na blízké husté vektory."
+    ],
+    explain: "Ortogonalita one-hot = žádná sémantická metrika; distribuční princip = blízkost podle kontextu."
+  },
+
+  // ======================== ML_07: TRANSFORMERS & BERT ========================
+  {
+    id: "q_07_1", topic: "ml_07", topicLabel: TOPICS.ml_07, type: "single", pts: 10, realExam: false,
+    prompt: "How does BERT's Masked Language Model (MLM) objective compute its training loss?",
+    options: [
+      "15% of tokens are replaced with [MASK], and the loss is computed ONLY over those masked tokens.",
+      "50% of tokens are masked, and the loss is averaged over all masked and unmasked tokens.",
+      "It predicts every next token autoregressively from left to right using a causal mask.",
+      "It only trains on the [CLS] token output to predict whether two sentences are consecutive."
+    ],
+    answer: 0,
+    explain: "MLM maskuje 15 % tokenů a loss se počítá výhradně na nich. [CLS] s 50/50 páry vět patří k Next Sentence Prediction (NSP)."
+  },
+  {
+    id: "q_07_2", topic: "ml_07", topicLabel: TOPICS.ml_07, type: "single", pts: 10, realExam: false,
+    prompt: "What is a key advantage of sinusoidal positional encodings over learned positional embeddings?",
+    options: [
+      "Sinusoidal encodings can generalize/extrapolate to sequences longer than those seen during training.",
+      "Sinusoidal encodings eliminate the need for Multi-Head Attention.",
+      "Learned positional embeddings cannot be added to token embeddings.",
+      "Sinusoidal encodings make the Transformer decoder autoregressive without a causal mask."
+    ],
+    answer: 0,
+    explain: "Sinusoidy jsou deterministické spojité funkce a dokážou generalizovat na delší sekvence, než byly v tréninku."
+  },
+  {
+    id: "q_07_3", topic: "ml_07", topicLabel: TOPICS.ml_07, type: "tf", pts: 12, realExam: false,
+    prompt: "During Seq2Seq Transformer training, the decoder input target is right-shifted by one position, and the loss is also computed against that right-shifted sequence.",
+    answer: false,
+    justification: "FALSE: Vstup dekodéru je right-shifted (s <sos> na začátku), aby model jen nekopíroval cíl, ale loss se počítá vůči PŮVODNÍ neposunuté cílové sekvenci.",
+    explain: "Vstup <sos>, w1, w2 -> predikuje w1, w2, <eos> (původní neposunutá sekvence)."
+  },
+  {
+    id: "q_07_4", topic: "ml_07", topicLabel: TOPICS.ml_07, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each Transformer / BERT component (1–4) with its role (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. Query (Q), Key (K), Value (V)", answer: "D" },
+      { left: "2. Decoder Masked Self-Attention", answer: "B" },
+      { left: "3. BERT Fine-tuning for QA (SQuAD)", answer: "E" },
+      { left: "4. BERT Fine-tuning for NER", answer: "A" }
+    ],
+    options: {
+      A: "Classifies every individual token's output vector into an entity type",
+      B: "Restricts each decoder position to attend only to previous positions",
+      C: "Uses a causal decoder-only architecture without an encoder",
+      D: "What we look for (Q), what each token offers (K), and token content (V)",
+      E: "Learns two extra vectors predicting the start and end span of the answer",
+      F: "Applies 4×4 bilinear interpolation on feature map bins"
+    },
+    explain: "NER = per-token head; QA = start/end vektory; Classification = [CLS] hlava; Decoder self-attn = causal mask."
+  },
+
+  // ======================== ML_08: OBJECT DETECTION ========================
+  {
+    id: "q_08_1", topic: "ml_08", topicLabel: TOPICS.ml_08, type: "single", pts: 10, realExam: false,
+    prompt: "What critical improvement did Faster R-CNN introduce over Fast R-CNN?",
+    options: [
+      "It replaced the slow external Selective Search with a shared Region Proposal Network (RPN).",
+      "It ran the CNN backbone once per image instead of once per proposal.",
+      "It replaced RoI Pooling with RoI Align and added a pixel mask branch.",
+      "It replaced NMS with Hungarian 1-to-1 bipartite matching."
+    ],
+    answer: 0,
+    explain: "Fast R-CNN už pouštěl CNN jen 1×, ale stále bral návrhy ze Selective Search. Faster R-CNN přidal RPN; Mask R-CNN přidal RoI Align + masku."
+  },
+  {
+    id: "q_08_2", topic: "ml_08", topicLabel: TOPICS.ml_08, type: "single", pts: 10, realExam: false,
+    prompt: "In YOLOv1, why does the bounding box loss regress √w and √h instead of raw width w and height h?",
+    options: [
+      "Because a small pixel error matters proportionally much more on a small box than on a large box.",
+      "Because square roots guarantee that predicted box coordinates stay inside [0, 1] without normalization.",
+      "Because it converts COCO pixel coordinates directly into PASCAL VOC XML format.",
+      "Because √w + √h equals the Intersection over Union (IoU)."
+    ],
+    answer: 0,
+    explain: "5px chyba u malého boxu je kritická, u velkého zanedbatelná — odmocnina zmenší váhu odchylky u velkých boxů."
+  },
+  {
+    id: "q_08_3", topic: "ml_08", topicLabel: TOPICS.ml_08, type: "tf", pts: 12, realExam: false,
+    prompt: "DETR (Detection Transformer) requires Non-Maximum Suppression (NMS) as a post-processing step to remove duplicate bounding boxes.",
+    answer: false,
+    justification: "FALSE: DETR trénuje pomocí Hungarian 1-to-1 bipartite matching loss, který přiřadí každému objektu právě jeden Object Query -> duplicitní boxy se naučí nevytvářet a nepotřebuje NMS.",
+    explain: "Zero-NMS mají i moderní YOLOv10 a YOLO26."
+  },
+  {
+    id: "q_08_4", topic: "ml_08", topicLabel: TOPICS.ml_08, type: "open", pts: 12, realExam: false,
+    prompt: "Explain why Mask R-CNN replaced RoI Pooling with RoI Align.",
+    rubric: [
+      "RoI Pooling zaokrouhluje (kvantizuje) reálné souřadnice dvakrát — při mapování na feature mapu i při dělení na bin mřížku, čímž vzniká prostorový posun.",
+      "Hrubé bounding boxy to přežijí, ale pixelová maska je posunutá. RoI Align nic nezaokrouhluje a používá bilineární interpolaci ze 4 nejbližších buněk."
+    ],
+    explain: "Kvantizační chyba (RoI Pooling) vs. nulová kvantizace + bilineární interpolace (RoI Align)."
+  },
+  {
+    id: "q_08_5", topic: "ml_08", topicLabel: TOPICS.ml_08, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each detection format or loss component (1–4) with its exact definition (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. MS COCO annotation format", answer: "D" },
+      { left: "2. YOLO annotation format", answer: "A" },
+      { left: "3. PASCAL VOC annotation format", answer: "F" },
+      { left: "4. Indicator I_obj in multi-task loss", answer: "B" }
+    ],
+    options: {
+      A: "One TXT per image, normalized [class_id, xc, yc, w, h] using box center",
+      B: "Ensures bounding box regression loss is penalized only when an object is present",
+      C: "Suppresses overlapping boxes with lower confidence than the top box",
+      D: "Single JSON file, absolute pixels [xmin, ymin, w, h] from top-left corner",
+      E: "Computes cross-entropy loss across background-only anchors",
+      F: "One XML per image, absolute pixels [xmin, ymin, xmax, ymax]"
+    },
+    explain: "COCO = JSON [xmin,ymin,w,h] abs; YOLO = TXT [cls,xc,yc,w,h] norm; VOC = XML [xmin,ymin,xmax,ymax] abs."
+  },
+
+  // ======================== ML_09: GENERATIVE MODELS ========================
+  {
+    id: "q_09_1", topic: "ml_09", topicLabel: TOPICS.ml_09, type: "single", pts: 10, realExam: false,
+    prompt: "In text-to-image Diffusion Cross-Attention, which vectors serve as Queries (Q) and which as Keys/Values (K, V)?",
+    options: [
+      "Spatial image features serve as Q; text prompt embeddings (CLIP/T5) serve as K and V.",
+      "Text prompt embeddings serve as Q; spatial image features serve as K and V.",
+      "Gaussian noise ε serves as Q; the VAE decoder weights serve as K and V.",
+      "Discriminator logits serve as Q; Generator latent z serves as K and V."
+    ],
+    answer: 0,
+    explain: "Prostorové obrazové rysy se ptají (Query Q), jaké textové tokeny (Key K, Value V) k nim patří."
+  },
+  {
+    id: "q_09_2", topic: "ml_09", topicLabel: TOPICS.ml_09, type: "single", pts: 10, realExam: false,
+    prompt: "How does Flow Matching (used in Flux and Stable Diffusion 3) generate high-quality images in only 4–8 steps?",
+    options: [
+      "It trains Continuous Normalizing Flows along straight deterministic Optimal Transport paths x_t = (1-t)x_0 + t x_1.",
+      "It eliminates the decoder and outputs 64×64 pixel maps upscaled by nearest-neighbor interpolation.",
+      "It optimizes the standard GAN minimax loss with Jensen–Shannon divergence.",
+      "It runs 1,000 stochastic Markov steps using a linear noise schedule."
+    ],
+    answer: 0,
+    explain: "Difuzní SDE dráhy jsou zakřivené (20–50 kroků). Flow Matching učí přímou konstantní rychlost (x_1 - x_0) -> 4–8 kroků."
+  },
+  {
+    id: "q_09_3", topic: "ml_09", topicLabel: TOPICS.ml_09, type: "tf", pts: 12, realExam: false,
+    prompt: "A higher Fréchet Inception Distance (FID) score indicates better generated image quality and diversity.",
+    answer: false,
+    justification: "FALSE: FID měří vzdálenost mezi distribucí reálných a generovaných Inception rysů — NIŽŠÍ FID znamená lepší kvalitu a diverzitu.",
+    explain: "FID = distance (nižší = lepší); CLIP Score = kosinová podobnost textu a obrazu (vyšší = lepší)."
+  },
+  {
+    id: "q_09_4", topic: "ml_09", topicLabel: TOPICS.ml_09, type: "open", pts: 12, realExam: false,
+    prompt: "Explain two major GAN training failures: (1) vanishing gradients from minmax saturation / disjoint supports, and (2) Mode Collapse. How does WGAN-GP fix (1)?",
+    rubric: [
+      "1) Když je D na začátku příliš dobrý (D(G(z)) ~ 0), log(1 - D(G(z))) saturuje (plochý gradient); navíc u disjunktních distribucí je JS divergence konstantní log 2.",
+      "2) Mode Collapse: G se přeučí na jeden či pár módů (např. jen číslice '3'), které oklamou aktuální D, a ztratí diverzitu.",
+      "WGAN-GP nahrazuje D Kritikem bez sigmoidy, minimalizuje spojitou Wasserstein-1 (Earth Mover's) vzdálenost a vynucuje 1-Lipschitz omezení přes Gradient Penalty."
+    ],
+    explain: "Non-saturating loss pomáhá na začátku; WGAN-GP řeší JS divergenci i stabilitu."
+  },
+  {
+    id: "q_09_5", topic: "ml_09", topicLabel: TOPICS.ml_09, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each generative model / mechanism (1–4) to its key property (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. CycleGAN", answer: "C" },
+      { left: "2. InfoGAN", answer: "E" },
+      { left: "3. DDIM", answer: "A" },
+      { left: "4. Classifier-Free Guidance (CFG)", answer: "D" }
+    ],
+    options: {
+      A: "Deterministic reverse diffusion (σ_t = 0) allowing 20–50 step sampling",
+      B: "Paired image-to-image translation requiring aligned input-target pairs",
+      C: "Unpaired image-to-image translation without paired training examples",
+      D: "Drops prompt ~10% in training and extrapolates ε(∅) + w(ε(c)-ε(∅)) at inference",
+      E: "Maximizes Mutual Information between a latent subset and output for interpretable factors",
+      F: "Measures pixel-by-pixel MSE directly in 512×512 RGB space"
+    },
+    explain: "Pix2Pix = paired, CycleGAN = unpaired, InfoGAN = mutual info, DDIM = deterministické přeskakování kroků, CFG = w škálování podmíněného vs nepodmíněného šumu."
+  },
+
+  // ======================== ML_10: TIME SERIES ANALYSIS ========================
+  {
+    id: "q_10_1", topic: "ml_10", topicLabel: TOPICS.ml_10, type: "single", pts: 10, realExam: false,
+    prompt: "You want to forecast hourly electricity demand for the next H = 24 hours using LightGBM with lagged features. What is the minimum safe lag?",
+    options: [
+      "lag_1 (to capture the most recent hour)",
+      "lag_24 (min_lag ≥ Forecast Horizon H)",
+      "lag_12 (half the forecast horizon)",
+      "No lags are needed because decision trees automatically model autocorrelation"
+    ],
+    answer: 1,
+    explain: "Minimum Lag Rule: min_lag >= H. Kdybys pro krok t+24 použil lag_1 (= t+23), potřebuješ znát budoucnost (data leakage / oracle)."
+  },
+  {
+    id: "q_10_2", topic: "ml_10", topicLabel: TOPICS.ml_10, type: "single", pts: 10, realExam: false,
+    prompt: "How does iTransformer differ from PatchTST and naive point-wise Transformers?",
+    options: [
+      "iTransformer embeds each variable's entire lookback as one token and computes Self-Attention across variables (FFN across time).",
+      "iTransformer quantizes continuous values into 4,096 discrete tokens fed to a T5 language model.",
+      "iTransformer uses causal dilated 1D convolutions without any attention layers.",
+      "iTransformer applies moving average decomposition followed by two linear layers only."
+    ],
+    answer: 0,
+    explain: "iTransformer obrací osy: token = celá historie jedné proměnné -> Attention mezi proměnnými, FFN přes čas. (B = Chronos, C = TCN, D = DLinear)."
+  },
+  {
+    id: "q_10_3", topic: "ml_10", topicLabel: TOPICS.ml_10, type: "tf", pts: 12, realExam: false,
+    prompt: "Standard tree-based models (e.g., LightGBM, XGBoost) can naturally extrapolate an upward linear trend beyond values seen during training.",
+    answer: false,
+    justification: "FALSE: Stromové modely predikují v listech průměry trénovacích hodnot — nikdy nedokážou překročit trénovací minimum/maximum. Trend je nutné nejdřív odstranit diferencováním nebo dekompozicí.",
+    explain: "Pro přímou extrapolaci trendu v DL slouží RevIN nebo N-BEATS."
+  },
+  {
+    id: "q_10_4", topic: "ml_10", topicLabel: TOPICS.ml_10, type: "tf", pts: 12, realExam: false,
+    prompt: "A time series that exhibits cyclic fluctuations can still be stationary, whereas trend and seasonality break stationarity.",
+    answer: true,
+    justification: "TRUE: Sezónnost má pevnou kalendářní periodu (mění střední hodnotu podle času -> nestacionární). Cyklus nemá pevnou frekvenci (aperiodický), takže řada může mít konstantní rozdělení v čase.",
+    explain: "Důležité rozlišení ze slidů: Seasonality (pevná perioda) vs. Cycle (aperiodický)."
+  },
+  {
+    id: "q_10_5", topic: "ml_10", topicLabel: TOPICS.ml_10, type: "open", pts: 12, realExam: false,
+    prompt: "Calculate the minimum number of TCN layers M (with kernel size k = 3 and exponential dilation d_l = 2^(l-1)) needed to cover a lookback window of L = 168 hours, and explain what Reversible Instance Normalization (RevIN) solves.",
+    rubric: [
+      "Vzorec RF = 1 + (k - 1)(2^M - 1) = 1 + 2(2^M - 1) >= 168 => 2^M >= 84.5 => M = 7 vrstev (dává RF = 255 h).",
+      "RevIN řeší nestacionární posun trendu (testovací hodnoty mimo trénovací rozsah): každé okno normalizuje jeho vlastním (μ_x, σ_x) před sítí a stejnými čísly denormalizuje výstup."
+    ],
+    explain: "Přesný výpočet TCN RF ze slidu 71 + RevIN ze slidu 80."
+  },
+  {
+    id: "q_10_6", topic: "ml_10", topicLabel: TOPICS.ml_10, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each time-series architecture or loss (1–4) to its mechanism (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. Pinball Loss (q = 0.90)", answer: "D" },
+      { left: "2. N-BEATS", answer: "B" },
+      { left: "3. Temporal Fusion Transformer (TFT)", answer: "E" },
+      { left: "4. Chronos", answer: "A" }
+    ],
+    options: {
+      A: "Scales values and quantizes them into 4,096 discrete bins for a T5 LLM",
+      B: "Doubly residual MLP outputting partial Forecast (summed) and Backcast (subtracted)",
+      C: "Computes random k-fold cross-validation across shuffled timestamps",
+      D: "Asymmetric quantile loss penalizing under-prediction 9× more than over-prediction",
+      E: "Variable Selection Networks (XAI) + LSTM + Interpretable Attention + Quantiles",
+      F: "Minimizes Gaussian NLL by predicting μ and σ via Softplus"
+    },
+    explain: "Pinball q=0.9 -> 0.9*(y-ŷ) vs 0.1*(ŷ-y); N-BEATS = Forecast+Backcast; TFT = VSN+LSTM+Attn; Chronos = 4096 bins+T5. (F = DeepAR)."
+  },
+
+  // ======================== ML_11: GRAPH NEURAL NETWORKS ========================
+  {
+    id: "q_11_1", topic: "ml_11", topicLabel: TOPICS.ml_11, type: "single", pts: 10, realExam: false,
+    prompt: "Why do MEAN and MAX aggregators have strictly lower structural expressive power than SUM (as used in GIN)?",
+    options: [
+      "MEAN and MAX cannot distinguish multisets of different sizes when neighbor features are identical (e.g., {1,1} vs. {1,1,1,1}).",
+      "MEAN and MAX require O(N²) dense adjacency matrices and cannot run on sparse COO tensors.",
+      "MEAN and MAX violate node permutation equivariance.",
+      "SUM is equivalent to computing a random walk with negative sampling."
+    ],
+    answer: 0,
+    explain: "MEAN({1,1})=1=MEAN({1,1,1,1}) a totéž MAX. Pouze injektivní SUM + MLP (GIN) rozliší násobnost stupňů a dosáhne síly WL testu."
+  },
+  {
+    id: "q_11_2", topic: "ml_11", topicLabel: TOPICS.ml_11, type: "single", pts: 10, realExam: false,
+    prompt: "How does GraphSAGE achieve inductive learning on unseen nodes and graphs unlike full-batch transductive GCN?",
+    options: [
+      "It samples fixed-size ego-network neighborhoods and learns an aggregator concatenated with self-features.",
+      "It requires the full graph Laplacian of both train and test nodes in GPU memory from Day 1.",
+      "It replaces node features with a dense N×N adjacency matrix fed into an MLP.",
+      "It drops all edges during inference to prevent over-smoothing."
+    ],
+    answer: 0,
+    explain: "GraphSAGE vzorkuje sousedy (ego-network mini-batches) a učí se agregační funkci [h_v || AGG] -> zobecňuje na nové uzly i grafy."
+  },
+  {
+    id: "q_11_3", topic: "ml_11", topicLabel: TOPICS.ml_11, type: "tf", pts: 12, realExam: false,
+    prompt: "A node-level GNN layer must be permutation invariant: L(PX, PAP^T) = L(X, A).",
+    answer: false,
+    justification: "FALSE: Vrstva pro uzly musí být PERMUTATION EQUIVARIANT: L(PX, PAP^T) = P · L(X, A) (přeskupí-li se uzly na vstupu, stejně se přeskupí i jejich výstupní embeddingy). Permutation invariance platí pro predikci na úrovni celého grafu.",
+    explain: "Node-level = equivariance (P·L); Graph-level = invariance (beze změny)."
+  },
+  {
+    id: "q_11_4", topic: "ml_11", topicLabel: TOPICS.ml_11, type: "tf", pts: 12, realExam: false,
+    prompt: "A standard Transformer encoder without causal masking is mathematically equivalent to a Graph Attention Network (GAT) operating on a complete (fully connected) graph.",
+    answer: true,
+    justification: "TRUE: Každý token komunikuje se všemi ostatními s učenými váhami pozornosti (QK^T) — jde přesně o GAT na úplném grafu (plus positional encodings).",
+    explain: "Velké sjednocení ze slidu 33 (ml_11)."
+  },
+  {
+    id: "q_11_5", topic: "ml_11", topicLabel: TOPICS.ml_11, type: "open", pts: 12, realExam: false,
+    prompt: "Why do Kipf & Welling GCNs transform A into D̃^(-1/2) (A + I) D̃^(-1/2), and why can't we stack 50 GCN layers like ResNet-50?",
+    rubric: [
+      "1) + I (self-loops) zajistí, že uzel nezapomene vlastní features. Symetrická normalizace D̃^(-1/2) ... D̃^(-1/2) brání explozi hodnot a gradientů u uzlů s vysokým stupněm (hubů).",
+      "2) Over-smoothing: kvůli Small-World fenoménu pokryje 5–6 vrstev téměř celý graf a opakované průměrování funguje jako low-pass filtr — všechny embeddingy splynou do jednoho vektoru."
+    ],
+    explain: "Self-loops + symetrická normalizace stupněm + Over-smoothing (řeší GCNII, JK-Net, DropEdge)."
+  },
+  {
+    id: "q_11_6", topic: "ml_11", topicLabel: TOPICS.ml_11, type: "matching", pts: 12, realExam: false,
+    prompt: "Match each GNN concept or mitigation (1–4) with its description (A–F). Two options are not used.",
+    pairs: [
+      { left: "1. Sparse COO (edge_index)", answer: "C" },
+      { left: "2. Link Prediction Negative Sampling", answer: "E" },
+      { left: "3. Block-Diagonal Mini-Batching", answer: "A" },
+      { left: "4. JK-Net / GCNII / DropEdge", answer: "D" }
+    ],
+    options: {
+      A: "Stacks B graphs into one disjoint adjacency matrix so messages never cross graph boundaries",
+      B: "Replaces self-attention with 1D causal dilated convolutions",
+      C: "Stores only [2, |E|] edge indices in O(|E|) memory instead of O(N²) dense matrices",
+      D: "Mitigates over-smoothing in deeper GNNs",
+      E: "Samples non-existent edges with label 0 so the model doesn't predict 1.0 everywhere",
+      F: "Quantizes node degrees into 4,096 discrete bins"
+    },
+    explain: "COO = O(|E|) paměť; Negative sampling = nutné pro Link Prediction; Block-Diagonal = PyG batching bez paddingu; JK-Net/GCNII/DropEdge = proti over-smoothing."
+  }
+];
+
+const STORAGE_KEY = "ml_exam_v1";
+const app = document.getElementById("app");
+const prog = document.getElementById("prog");
+const liveStatus = document.getElementById("live-status");
+const timerBox = document.getElementById("timer-box");
+const topicFilter = document.getElementById("topic-filter");
+const btnMistakes = document.getElementById("btn-mistakes");
+const histDoneEl = document.getElementById("hist-done");
+const histMissEl = document.getElementById("hist-miss");
+
+for (const [k, label] of Object.entries(TOPICS)) {
+  const opt = document.createElement("option");
+  opt.value = k;
+  opt.textContent = `${k} · ${label}`;
+  topicFilter.appendChild(opt);
+}
+
+let state = {
+  mode: null, // 'exam' | 'orig' | 'sprint' | 'mistakes'
+  items: [],
+  idx: 0, // used in sprint/mistakes one-by-one mode
+  answers: {}, // qid -> user answer payload
+  checked: {}, // qid -> { score: number, max: number, label: string }
+  timerSec: 0,
+  timerId: null
+};
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (_) {}
+  return { solvedIds: [], mistakeIds: [] };
+}
+
+function saveStore(store) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+}
+
+function recordResult(qid, isFullCredit) {
+  const store = loadStore();
+  if (!store.solvedIds.includes(qid)) store.solvedIds.push(qid);
+  if (isFullCredit) {
+    store.mistakeIds = store.mistakeIds.filter(id => id !== qid);
+  } else if (!store.mistakeIds.includes(qid)) {
+    store.mistakeIds.push(qid);
+  }
+  saveStore(store);
+  refreshStoreUI();
+}
+
+function refreshStoreUI() {
+  const store = loadStore();
+  histDoneEl.textContent = `Vyřešeno: ${store.solvedIds.length}/${QUESTIONS.length}`;
+  histMissEl.textContent = `Chyb k opravě: ${store.mistakeIds.length}`;
+  btnMistakes.textContent = `🔁 Procvičit chyby (${store.mistakeIds.length})`;
+  btnMistakes.disabled = store.mistakeIds.length === 0;
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function stopTimer() {
+  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+  timerBox.textContent = "";
+}
+
+function startTimer() {
+  stopTimer();
+  state.timerSec = 0;
+  const renderTime = () => {
+    const m = String(Math.floor(state.timerSec / 60)).padStart(2, "0");
+    const s = String(state.timerSec % 60).padStart(2, "0");
+    timerBox.textContent = `⏱ ${m}:${s}`;
+  };
+  renderTime();
+  state.timerId = setInterval(() => { state.timerSec++; renderTime(); }, 1000);
+}
+
+function buildGeneratedExam() {
+  const incl1011 = document.getElementById("chk-incl-1011").checked;
+  const pool = QUESTIONS.filter(q => incl1011 || (q.topic !== "ml_10" && q.topic !== "ml_11"));
+  const pickOne = (type, usedTopics, prefer1011 = false) => {
+    let candidates = shuffle(pool.filter(q => q.type === type && !usedTopics.has(q.topic)));
+    if (prefer1011) {
+      const p = candidates.filter(q => q.topic === "ml_10" || q.topic === "ml_11");
+      if (p.length) candidates = p;
+    }
+    if (!candidates.length) candidates = shuffle(pool.filter(q => q.type === type));
+    const chosen = candidates[0];
+    usedTopics.add(chosen.topic);
+    return { ...chosen };
+  };
+
+  // Match real 3GXBK 100-pt distribution: 4 single (10,10,12,10), 1 matching (12), 1 tf (12), 2 open (22,12)
+  const used = new Set();
+  const s1 = pickOne("single", used, incl1011); s1.pts = 10;
+  const m1 = pickOne("matching", used); m1.pts = 12;
+  const t1 = pickOne("tf", used); t1.pts = 12;
+  const o1 = pickOne("open", used); o1.pts = 22;
+  const s2 = pickOne("single", used); s2.pts = 10;
+  const s3 = pickOne("single", used); s3.pts = 12;
+  const o2 = pickOne("open", used); o2.pts = 12;
+  const s4 = pickOne("single", used); s4.pts = 10;
+  return [s1, o1, s2, t1, m1, s3, o2, s4];
+}
+
+function startMode(mode) {
+  stopTimer();
+  state.mode = mode;
+  state.idx = 0;
+  state.answers = {};
+  state.checked = {};
+
+  if (mode === "orig") {
+    state.items = QUESTIONS.filter(q => q.realExam).map(q => ({ ...q }));
+    startTimer();
+  } else if (mode === "exam") {
+    state.items = buildGeneratedExam();
+    startTimer();
+  } else if (mode === "sprint") {
+    const tf = topicFilter.value;
+    const pool = tf === "all" ? QUESTIONS : QUESTIONS.filter(q => q.topic === tf);
+    state.items = shuffle(pool).slice(0, Math.min(5, pool.length)).map(q => ({ ...q }));
+  } else if (mode === "mistakes") {
+    const store = loadStore();
+    state.items = QUESTIONS.filter(q => store.mistakeIds.includes(q.id)).map(q => ({ ...q }));
+    if (!state.items.length) {
+      liveStatus.textContent = "Žádné chyby k procvičení — skvělá práce!";
+      app.innerHTML = "";
+      return;
+    }
+  }
+  render();
+}
+
+function updateProgress() {
+  const totalPts = state.items.reduce((a, q) => a + q.pts, 0);
+  const doneCount = Object.keys(state.checked).length;
+  const earnedPts = Object.values(state.checked).reduce((a, c) => a + c.score, 0);
+
+  if (state.mode === "sprint" || state.mode === "mistakes") {
+    prog.max = state.items.length || 1;
+    prog.value = doneCount;
+    liveStatus.textContent = `Otázka ${Math.min(state.idx + 1, state.items.length)}/${state.items.length} · Hotovo ${doneCount}/${state.items.length} · Skóre: ${earnedPts}/${totalPts} b`;
+  } else {
+    prog.max = totalPts || 100;
+    prog.value = earnedPts;
+    liveStatus.textContent = `Oznámkováno ${doneCount}/${state.items.length} otázek · Skóre: ${earnedPts} / ${totalPts} b`;
+  }
+}
+
+function renderQuestionCard(q, num) {
+  const chk = state.checked[q.id];
+  const ans = state.answers[q.id];
+  const typeNames = {
+    single: "Single Choice",
+    tf: "True / False + Justify",
+    matching: "Matching",
+    open: "Open Answer"
+  };
+
+  let bodyHtml = "";
+  if (q.type === "single") {
+    const letters = ["A", "B", "C", "D"];
+    bodyHtml = `<div class="opt-list">` + q.options.map((opt, i) => {
+      let cls = "opt-label";
+      if (chk) {
+        if (i === q.answer) cls += " is-ok";
+        else if (ans === i && i !== q.answer) cls += " is-bad";
+      }
+      const checkedAttr = ans === i ? "checked" : "";
+      const disAttr = chk ? "disabled" : "";
+      return `<label class="${cls}">
+        <input type="radio" name="q_${q.id}" value="${i}" ${checkedAttr} ${disAttr}>
+        <span><strong>${letters[i]}.</strong> ${escapeHtml(opt)}</span>
+      </label>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "tf") {
+    const tfVal = ans?.tf;
+    const justVal = ans?.just || "";
+    const disAttr = chk ? "disabled" : "";
+    const trueCls = chk ? (q.answer === true ? "opt-label is-ok" : tfVal === true ? "opt-label is-bad" : "opt-label") : "opt-label";
+    const falseCls = chk ? (q.answer === false ? "opt-label is-ok" : tfVal === false ? "opt-label is-bad" : "opt-label") : "opt-label";
+    bodyHtml = `
+      <div class="tf-row">
+        <label class="${trueCls}"><input type="radio" name="q_${q.id}_tf" value="true" ${tfVal === true ? "checked" : ""} ${disAttr}> <strong>TRUE</strong></label>
+        <label class="${falseCls}"><input type="radio" name="q_${q.id}_tf" value="false" ${tfVal === false ? "checked" : ""} ${disAttr}> <strong>FALSE</strong></label>
+      </div>
+      <textarea class="exam-lines" data-just="${q.id}" placeholder="Zdůvodnění (1–3 věty jako na papíru)..." ${disAttr}>${escapeHtml(justVal)}</textarea>
+    `;
+  } else if (q.type === "matching") {
+    const mapAns = ans || {};
+    const disAttr = chk ? "disabled" : "";
+    bodyHtml = `<div class="match-grid">` + q.pairs.map((p, idx) => {
+      const sel = mapAns[idx] || "";
+      let cls = "match-row";
+      if (chk) cls += sel === p.answer ? " is-ok" : " is-bad";
+      const optsHtml = [`<option value="">-- vyber --</option>`].concat(
+        Object.entries(q.options).map(([k, v]) =>
+          `<option value="${k}" ${sel === k ? "selected" : ""}>${k}: ${escapeHtml(v)}</option>`
+        )
+      ).join("");
+      return `<div class="${cls}">
+        <div><strong>${escapeHtml(p.left)}</strong>${chk && sel !== p.answer ? ` <span class="muted">(správně: ${p.answer})</span>` : ""}</div>
+        <select data-match="${q.id}" data-pair="${idx}" ${disAttr}>${optsHtml}</select>
+      </div>`;
+    }).join("") + `</div>`;
+  } else if (q.type === "open") {
+    const disAttr = chk ? "disabled" : "";
+    bodyHtml = `<textarea class="exam-lines" data-open="${q.id}" placeholder="Napiš klíčové body / intuici..." ${disAttr}>${escapeHtml(ans || "")}</textarea>`;
+  }
+
+  let actionsHtml = "";
+  if (!chk) {
+    const btnText = q.type === "open" ? "Zobrazit vzor & obodovat" : "Zkontrolovat";
+    actionsHtml = `<div class="actions">
+      <button type="button" class="primary" data-check="${q.id}">${btnText}</button>
+    </div>`;
+  } else {
+    const bCls = chk.score === chk.max ? "ok" : chk.score > 0 ? "warn" : "bad";
+    let selfBtns = "";
+    if (q.type === "open" || q.type === "tf") {
+      selfBtns = `<div class="self-grade">
+        <button type="button" data-self="${q.id}" data-ratio="1">✅ Plný počet (${q.pts} b)</button>
+        <button type="button" data-self="${q.id}" data-ratio="0.5">🟡 Částečně (${Math.round(q.pts / 2)} b)</button>
+        <button type="button" data-self="${q.id}" data-ratio="0">❌ Špatně (0 b)</button>
+      </div>`;
+    }
+    const extraOpen = q.type === "open"
+      ? `<ul>${q.rubric.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`
+      : q.type === "tf"
+      ? `<p><strong>Vzorové zdůvodnění:</strong> ${escapeHtml(q.justification)}</p>`
+      : "";
+    actionsHtml = `
+      <div class="feedback-banner ${bCls}">${escapeHtml(chk.label)} (${chk.score} / ${chk.max} b)</div>
+      ${selfBtns}
+      <details class="explain" open>
+        <summary>Vysvětlení &amp; klíčové body</summary>
+        <div class="exp-body">
+          ${extraOpen}
+          <p>${escapeHtml(q.explain)}</p>
+        </div>
+      </details>
+    `;
+  }
+
+  return `<article class="card" data-qid="${q.id}">
+    <div class="q-head">
+      <div class="badges">
+        <span class="badge">#${num}</span>
+        <span class="badge">${escapeHtml(q.topic)} · ${escapeHtml(q.topicLabel)}</span>
+        <span class="badge">${typeNames[q.type]}</span>
+        ${q.realExam ? `<span class="badge real">3GXBK originál</span>` : ""}
+      </div>
+      <span class="pts">${q.pts} pts</span>
+    </div>
+    <p class="prompt">${escapeHtml(q.prompt)}</p>
+    ${bodyHtml}
+    ${actionsHtml}
+  </article>`;
+}
+
+function renderSummary() {
+  const totalPts = state.items.reduce((a, q) => a + q.pts, 0);
+  const earned = Object.values(state.checked).reduce((a, c) => a + c.score, 0);
+  const pct = totalPts ? Math.round((earned / totalPts) * 100) : 0;
+  const passed = pct >= 51;
+  const store = loadStore();
+
+  return `<section class="card">
+    <h2 style="margin-top:0;">Výsledek relace</h2>
+    <div class="summary-grid">
+      <div class="stat-box">
+        <div class="muted">Celkové skóre</div>
+        <div class="big">${earned} / ${totalPts} b (${pct}%)</div>
+      </div>
+      <div class="stat-box">
+        <div class="muted">Hodnocení (&ge; 51 %)</div>
+        <div class="big" style="color:${passed ? "var(--ok)" : "var(--bad)"};">${passed ? "PASS 🎉" : "ZATÍM NE ❌"}</div>
+      </div>
+      <div class="stat-box">
+        <div class="muted">Chyby v zásobníku</div>
+        <div class="big">${store.mistakeIds.length}</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" onclick="startMode('${state.mode}')">🔄 Znovu tento režim</button>
+      <button type="button" onclick="startMode('mistakes')" ${store.mistakeIds.length ? "" : "disabled"}>🔁 Procvičit chyby (${store.mistakeIds.length})</button>
+    </div>
+  </section>`;
+}
+
+function render() {
+  updateProgress();
+  if (!state.items.length) {
+    app.innerHTML = `<section class="card">
+      <p style="margin:0;">Vyber režim nahoře: <strong>ADHD Sprint</strong> (rychlých 5 otázek, ~3 min) nebo <strong>Reálný test / Originál 3GXBK</strong> (8 otázek / 100 b, ~25 min).</p>
+    </section>`;
+    return;
+  }
+
+  if (state.mode === "sprint" || state.mode === "mistakes") {
+    if (state.idx >= state.items.length) {
+      app.innerHTML = renderSummary();
+      return;
+    }
+    const q = state.items[state.idx];
+    const isChecked = Boolean(state.checked[q.id]);
+    const navHtml = `<div class="actions" style="justify-content:space-between;">
+      <button type="button" id="btn-prev" ${state.idx === 0 ? "disabled" : ""}>← Předchozí</button>
+      <button type="button" class="primary" id="btn-next" ${isChecked ? "" : "disabled"}>
+        ${state.idx === state.items.length - 1 ? "Dokončit & Zobrazit skóre →" : "Další otázka →"}
+      </button>
+    </div>`;
+    app.innerHTML = renderQuestionCard(q, state.idx + 1) + navHtml;
+    document.getElementById("btn-prev").onclick = () => { state.idx--; render(); };
+    document.getElementById("btn-next").onclick = () => { state.idx++; render(); };
+  } else {
+    const cardsHtml = state.items.map((q, i) => renderQuestionCard(q, i + 1)).join("");
+    const allDone = Object.keys(state.checked).length === state.items.length;
+    const batchBar = `<div class="card actions" style="justify-content:space-between;">
+      <button type="button" class="primary" id="btn-check-all">✅ Zkontrolovat vše najednou</button>
+      <span class="muted">Pozn.: u Open a True/False po kontrole potvrď sebe-obodování.</span>
+    </div>`;
+    app.innerHTML = cardsHtml + batchBar + (allDone ? renderSummary() : "");
+    document.getElementById("btn-check-all").onclick = () => {
+      state.items.forEach(q => { if (!state.checked[q.id]) gradeQuestion(q.id); });
+      render();
+    };
+  }
+}
+
+function gradeQuestion(qid) {
+  const q = state.items.find(x => x.id === qid);
+  if (!q) return;
+  const ans = state.answers[qid];
+
+  if (q.type === "single") {
+    const ok = ans === q.answer;
+    const score = ok ? q.pts : 0;
+    state.checked[qid] = {
+      score, max: q.pts,
+      label: ok ? "Správně!" : ans === undefined ? "Nezodpovězeno" : "Špatně"
+    };
+    recordResult(qid, ok);
+  } else if (q.type === "tf") {
+    const tfVal = ans?.tf;
+    const okTf = tfVal === q.answer;
+    // Tentative 50% if T/F right; user confirms justification quality with self-grade buttons
+    const score = okTf ? Math.round(q.pts * 0.5) : 0;
+    state.checked[qid] = {
+      score, max: q.pts,
+      label: okTf ? "TRUE/FALSE správně — ohodnoť své zdůvodnění níže" : "TRUE/FALSE špatně (ohodnoť níže)"
+    };
+    recordResult(qid, false);
+  } else if (q.type === "matching") {
+    const mapAns = ans || {};
+    const hits = q.pairs.filter((p, idx) => mapAns[idx] === p.answer).length;
+    const score = Math.round((hits / q.pairs.length) * q.pts);
+    state.checked[qid] = {
+      score, max: q.pts,
+      label: `Přiřazeno správně: ${hits}/${q.pairs.length}`
+    };
+    recordResult(qid, hits === q.pairs.length);
+  } else if (q.type === "open") {
+    state.checked[qid] = {
+      score: 0, max: q.pts,
+      label: "Porovnej se vzorem a vyber body níže"
+    };
+  }
+}
+
+// Event delegation for inputs & grading
+app.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.type === "radio" && t.name.startsWith("q_") && !t.name.endsWith("_tf")) {
+    const qid = t.name.slice(2);
+    state.answers[qid] = Number(t.value);
+  } else if (t.type === "radio" && t.name.endsWith("_tf")) {
+    const qid = t.name.slice(2, -3);
+    state.answers[qid] = state.answers[qid] || {};
+    state.answers[qid].tf = t.value === "true";
+  } else if (t.matches("select[data-match]")) {
+    const qid = t.dataset.match;
+    const pairIdx = Number(t.dataset.pair);
+    state.answers[qid] = state.answers[qid] || {};
+    state.answers[qid][pairIdx] = t.value;
+  }
+});
+
+app.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.matches("textarea[data-just]")) {
+    const qid = t.dataset.just;
+    state.answers[qid] = state.answers[qid] || {};
+    state.answers[qid].just = t.value;
+  } else if (t.matches("textarea[data-open]")) {
+    state.answers[t.dataset.open] = t.value;
+  }
+});
+
+app.addEventListener("click", (e) => {
+  const checkBtn = e.target.closest("button[data-check]");
+  if (checkBtn) {
+    gradeQuestion(checkBtn.dataset.check);
+    render();
+    return;
+  }
+  const selfBtn = e.target.closest("button[data-self]");
+  if (selfBtn) {
+    const qid = selfBtn.dataset.self;
+    const ratio = Number(selfBtn.dataset.ratio);
+    const q = state.items.find(x => x.id === qid);
+    if (!q) return;
+    const score = Math.round(q.pts * ratio);
+    state.checked[qid] = {
+      score, max: q.pts,
+      label: ratio === 1 ? "Plný počet potvrzen" : ratio > 0 ? "Částečné body potvrzeny" : "Označeno k procvičení"
+    };
+    recordResult(qid, ratio === 1);
+    render();
+  }
+});
+
+document.getElementById("btn-exam").onclick = () => startMode("exam");
+document.getElementById("btn-orig").onclick = () => startMode("orig");
+document.getElementById("btn-sprint").onclick = () => startMode("sprint");
+document.getElementById("btn-mistakes").onclick = () => startMode("mistakes");
+document.getElementById("btn-reset-hist").onclick = () => {
+  saveStore({ solvedIds: [], mistakeIds: [] });
+  refreshStoreUI();
+};
+
+refreshStoreUI();
+render();
+</script>
+</body>
+</html>
